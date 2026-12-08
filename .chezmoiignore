@@ -7,10 +7,20 @@ LICENSE
 docs/
 notes/
 packages/
+macos/
 tests/
 agents/
 scripts/
 systems/
 {{- if not (get . "gitSigningKey") }}
 .config/git/allowed_signers
+{{- end }}
+{{- if not (get . "opSshAgentKeys") }}
+.config/1Password/
+{{- end }}
+{{- if ne .chezmoi.os "darwin" }}
+Library/
+.local/bin/ghostty
+.local/bin/jb-ghostty
+.local/bin/jb-ghostty-claude
 {{- end }}

@@ -1,0 +1,16 @@
+# 1Password SSH agent: keys offered in this order. Built from the
+# `opSshAgentKeys` answer to chezmoi init ("Vault" or "Vault/Item" entries,
+# separated by ";"). Rendered only when that answer is set.
+# Test with: ssh-add -l (with SSH_AUTH_SOCK pointing at 1Password's agent).
+{{- range (get . "opSshAgentKeys" | default "" | splitList ";") }}
+{{- $entry := trim . }}
+{{- if $entry }}
+{{- $parts := splitList "/" $entry }}
+
+[[ssh-keys]]
+{{- if gt (len $parts) 1 }}
+item = {{ rest $parts | join "/" | trim | quote }}
+{{- end }}
+vault = {{ first $parts | trim | quote }}
+{{- end }}
+{{- end }}

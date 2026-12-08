@@ -1,0 +1,188 @@
+{
+  // Appearance
+  "workbench.colorTheme": "Palenight (Mild Contrast)",
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.startupEditor": "none",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.tree.indent": 14,
+  "workbench.tree.renderIndentGuides": "always",
+  "workbench.editor.highlightModifiedTabs": true,
+  "workbench.editor.limit.enabled": true,
+  "workbench.editor.limit.value": 12,
+  "workbench.editor.limit.perEditorGroup": true,
+  "window.title": "${rootName}${separator}${activeEditorShort}${separator}${activeRepositoryBranchName}",
+
+  // Editor
+  "editor.fontFamily": "'CaskaydiaCove Nerd Font', Menlo, monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 13,
+  "editor.lineHeight": 1.5,
+  "editor.minimap.enabled": false,
+  "editor.rulers": [80, 120],
+  "editor.renderWhitespace": "boundary",
+  "editor.cursorSmoothCaretAnimation": "on",
+  "editor.smoothScrolling": true,
+  "editor.guides.bracketPairs": "active",
+  "editor.stickyScroll.enabled": true,
+  "editor.linkedEditing": true,
+  "editor.formatOnSave": false,
+  "editor.formatOnPaste": false,
+  "editor.accessibilitySupport": "off",
+  "diffEditor.ignoreTrimWhitespace": false,
+  "diffEditor.experimental.showMoves": true,
+  "errorLens.enabledDiagnosticLevels": ["error", "warning"],
+  "errorLens.delay": 500,
+
+  // Files
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "files.trimTrailingWhitespace": true,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "pyproject.toml": "uv.lock, .python-version, requirements*.txt, ruff.toml, .ruff.toml",
+    "dbt_project.yml": "packages.yml, package-lock.yml, dependencies.yml, selectors.yml",
+    "go.mod": "go.sum",
+    "package.json": "package-lock.json, pnpm-lock.yaml, yarn.lock, .npmrc"
+  },
+
+  // Performance: keep watchers, search and indexing out of generated and vendored trees
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/__pycache__": true,
+    "**/.ruff_cache": true,
+    "**/.pytest_cache": true
+  },
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/.venv*/**": true,
+    "**/target/**": true,
+    "**/dbt_packages/**": true,
+    "**/logs/**": true,
+    "**/.scratch/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.venv*": true,
+    "**/target": true,
+    "**/dbt_packages": true,
+    "**/logs": true,
+    "**/package-lock.yml": true
+  },
+  "search.followSymlinks": false,
+  "telemetry.telemetryLevel": "off",
+  "workbench.enableExperiments": false,
+  "workbench.settings.enableNaturalLanguageSearch": false,
+  "redhat.telemetry.enabled": false,
+  "update.showReleaseNotes": false,
+  "npm.autoDetect": "off",
+  "typescript.tsc.autoDetect": "off",
+  "grunt.autoDetect": "off",
+  "gulp.autoDetect": "off",
+  "jake.autoDetect": "off",
+
+  "security.workspace.trust.untrustedFiles": "open",
+  "chat.disableAIFeatures": true,
+
+  // Terminal
+  "terminal.external.osxExec": "Ghostty.app",
+  "terminal.explorerKind": "both",
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  "terminal.integrated.fontFamily": "'CaskaydiaCove Nerd Font', Menlo, monospace",
+  "terminal.integrated.fontSize": 13,
+  "terminal.integrated.enableImages": true,
+  "terminal.integrated.allowMnemonics": true,
+  "terminal.integrated.allowInUntrustedWorkspace": true,
+  "terminal.integrated.scrollback": 10000,
+  "terminal.integrated.stickyScroll.enabled": true,
+
+  // Git and GitHub
+  "git.autofetch": true,
+  "git.autofetchPeriod": 300,
+  "git.pruneOnFetch": true,
+  "git.confirmSync": false,
+  "git.enableSmartCommit": true,
+  "git.smartCommitChanges": "tracked",
+  "git.rebaseWhenSync": true,
+  "git.branchProtection": ["main", "master", "develop"],
+  "git.branchProtectionPrompt": "alwaysCommitToNewBranch",
+  "git.mergeEditor": true,
+  "git.openRepositoryInParentFolders": "always",
+  "git.blame.editorDecoration.enabled": true,
+  "git.blame.editorDecoration.template": "${authorName} · ${authorDateAgo} · ${subject}",
+  "git.blame.statusBarItem.enabled": true,
+  "scm.defaultViewMode": "tree",
+  "scm.graph.badges": "all",
+  "github.branchProtection": true,
+  "githubPullRequests.defaultMergeMethod": "squash",
+  "githubPullRequests.pullBranch": "never",
+  "githubPullRequests.pushBranch": "always",
+  "githubPullRequests.fileListLayout": "tree",
+  "githubPullRequests.commentExpandState": "collapseAll",
+  "githubPullRequests.queries": [
+    {
+      "label": "Local Pull Request Branches",
+      "query": "default"
+    },
+    {
+      "label": "Waiting for my review",
+      "query": "repo:${owner}/${repository} is:open review-requested:${user}"
+    },
+    {
+      "label": "Mine",
+      "query": "repo:${owner}/${repository} is:open author:${user}"
+    },
+    {
+      "label": "All open",
+      "query": "repo:${owner}/${repository} is:open"
+    },
+    {
+      "label": "All Open",
+      "query": "default"
+    }
+  ],
+  "githubIssues.queries": [
+    { "label": "Assigned to me", "query": "is:open assignee:${user}" },
+    { "label": "Created by me", "query": "is:open author:${user}" }
+  ],
+
+  // Python
+  "python.interpreter.infoVisibility": "always",
+  "python.terminal.activateEnvInCurrentTerminal": true,
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.diagnosticMode": "openFilesOnly",
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+
+  // Other languages
+  "[go]": {
+    "editor.formatOnSave": true
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "yzhang.markdown-all-in-one",
+    "editor.wordWrap": "on",
+    "files.trimTrailingWhitespace": false
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.tabSize": 2
+  },
+  "[json][jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "tamasfe.even-better-toml"
+  },
+  "yaml.keyOrdering": false,
+  "markdownlint.run": "onSave",
+  "markdown.extension.toc.updateOnSave": false,
+  "docker.extension.enableComposeLanguageServer": false
+}

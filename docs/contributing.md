@@ -6,11 +6,13 @@
 | `.chezmoiignore`, `.chezmoidata/` | Source exclusions and shared palette |
 | `.chezmoitemplates/` | Shared renderers for platform package selection |
 | `packages/` | Native package manifests, PKGBUILDs and pinned AUR recipes for the installation hook |
-| `.chezmoiscripts/` | Package installation hook, rendered from the manifests |
+| `.chezmoiscripts/` | Package hook, Pi Terminal UI, pinned CLI tools, and macOS defaults, app prefs and VS Code extensions |
 | `agents/` | Instruction sources, native client setup, Pi packages, and local services |
 | `systems/hosts/` | Workstation-specific runbooks and assets |
 | `scripts/` | Workstation recovery tooling |
 | `tests/` | Source-only verification |
+| `Library/` | macOS-only targets under `~/Library/Application Support` (VS Code, Ghostty, app configs) |
+| `macos/` | macOS app preference plists and the VS Code extension list, read by scripts |
 | `.githooks/`, `.gitleaks.toml` | Opt-in staged scan and shared privacy policy |
 | `docs/` | Setup, configuration and maintenance guides |
 | `notes/` | Gitignored local notes |

@@ -1,0 +1,11 @@
+#!/bin/zsh
+set -euo pipefail
+
+app="/Applications/Ghostty.app"
+bin="$app/Contents/MacOS/ghostty"
+
+if [[ "${1:-}" == +* ]]; then
+  exec "$bin" "$@"
+fi
+
+exec open -na "$app" --args "$@"

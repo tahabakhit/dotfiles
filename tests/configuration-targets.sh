@@ -17,9 +17,13 @@ if find "$repo"/dot_* "$repo"/private_dot_* \( -name 'run_*' -o -name 'modify_*'
 fi
 
 cat > "$tmp/expected-unsorted" << 'TARGETS'
+.config/ccstatusline/settings.json
 .config/gh/config.yml
 .config/ghostty/config.ghostty
 .config/git/pre-commit-checks
+.config/moshi/config.toml
+.config/rex/init.lua
+.config/rex/projects.lua
 .config/starship.toml
 .config/tmux/tmux.conf
 .config/yazi/init.lua
@@ -31,6 +35,7 @@ cat > "$tmp/expected-unsorted" << 'TARGETS'
 .config/yazi/plugins/git.yazi/main.lua
 .config/yazi/plugins/git.yazi/types.lua
 .config/yazi/theme.toml
+.config/worktrunk/config.toml
 .config/yazi/yazi.toml
 .gitconfig
 .local/bin/secret
@@ -40,13 +45,27 @@ cat > "$tmp/expected-unsorted" << 'TARGETS'
 .zshenv
 .zshrc
 TARGETS
-LC_ALL=C sort "$tmp/expected-unsorted" > "$tmp/expected"
+cat > "$tmp/expected-darwin-extra" << 'TARGETS'
+Library/Application Support/com.mitchellh.ghostty/config.ghostty
+.local/bin/ghostty
+.local/bin/jb-ghostty
+.local/bin/jb-ghostty-claude
+Library/Application Support/Code/User/keybindings.json
+Library/Application Support/Code/User/settings.json
+Library/Application Support/com.nuebling.mac-mouse-fix/config.plist
+Library/Application Support/com.pais.handy/settings_store.json
+TARGETS
 
 for platform in 'linux amd64' 'linux arm64' 'darwin arm64' 'darwin amd64'; do
     # Split the two words of the fixed platform fixtures.
     # shellcheck disable=SC2086
     set -- $platform
     data=$(printf '{"chezmoi":{"os":"%s","arch":"%s","hostname":"portable-fixture"}}' "$1" "$2")
+    if [ "$1" = darwin ]; then
+        cat "$tmp/expected-unsorted" "$tmp/expected-darwin-extra"
+    else
+        cat "$tmp/expected-unsorted"
+    fi | LC_ALL=C sort > "$tmp/expected"
     cm managed --include=files --exclude=externals --path-style=relative | LC_ALL=C sort > "$tmp/actual"
     diff -u "$tmp/expected" "$tmp/actual"
     cm managed --exclude=scripts --path-style=relative > "$tmp/managed"
@@ -142,6 +161,41 @@ if (cd "$check_repo" && sh "$tmp/pre-commit-checks" 2>/dev/null); then
     exit 1
 fi
 printf 'opt-in pre-commit check: ok\n'
+
+# Worktree root and 1Password agent key order come from init answers.
+saved_data=$data
+cm cat -- "$tmp/home/.config/worktrunk/config.toml" |
+    grep -Fxq 'worktree-path = "~/dev/.worktrees/{{ remote_repo }}/{{ branch | sanitize }}"'
+if cm managed --include=files --path-style=relative | grep -q '^\.config/1Password/'; then
+    printf 'Rendered the 1Password agent config without an answer.\n' >&2
+    exit 1
+fi
+data='{"chezmoi":{"os":"darwin","arch":"arm64","hostname":"portable-fixture"},"worktreeRoot":"~/src/.wt","opSshAgentKeys":"Private/Signing Key; Shared"}'
+cm cat -- "$tmp/home/.config/worktrunk/config.toml" |
+    grep -Fxq 'worktree-path = "~/src/.wt/{{ remote_repo }}/{{ branch | sanitize }}"'
+cm cat -- "$tmp/home/.config/1Password/ssh/agent.toml" | grep -v '^#' | grep . > "$tmp/agent"
+printf '%s\n' '[[ssh-keys]]' 'item = "Signing Key"' 'vault = "Private"' '[[ssh-keys]]' 'vault = "Shared"' |
+    diff -u - "$tmp/agent"
+data=$saved_data
+printf 'init answers in app configs: ok\n'
+
+# macOS scripts render only for a darwin home destination; all parse.
+for script in 30-macos-defaults.sh 31-app-prefs.sh 32-vscode-extensions.sh 40-cli-tools.sh; do
+    data='{"chezmoi":{"os":"darwin","arch":"arm64","hostname":"portable-fixture"}}'
+    cp -R "$repo/.chezmoiscripts" "$fixture_source/"
+    cm cat -- "$tmp/home/.chezmoiscripts/$script" > "$tmp/script"
+    test -s "$tmp/script"
+    sh -n "$tmp/script"
+    if [ "$script" != 40-cli-tools.sh ]; then
+        data='{"chezmoi":{"os":"linux","arch":"amd64","hostname":"portable-fixture"}}'
+        test -z "$(cm cat -- "$tmp/home/.chezmoiscripts/$script")"
+    fi
+done
+data='{"chezmoi":{"os":"linux","arch":"amd64","hostname":"portable-fixture"},"softwareSetup":false}'
+test -z "$(cm cat -- "$tmp/home/.chezmoiscripts/40-cli-tools.sh")"
+rm -r "$fixture_source/.chezmoiscripts"
+data=$saved_data
+printf 'workstation scripts: ok\n'
 
 # Former managed harnesses and local skills must survive an apply untouched.
 set -- .claude/CLAUDE.md .codex/AGENTS.md .codex/hooks.json \

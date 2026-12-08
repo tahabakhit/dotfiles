@@ -1,0 +1,29 @@
+{
+  "version": 4,
+  "colorLevel": 3,
+  "defaultSeparator": " · ",
+  "defaultPadding": "",
+  "globalBold": false,
+  "powerline": { "enabled": false },
+  "installation": { "method": "self-managed", "packageManager": "npm" },
+  "lines": [
+    [
+      { "id": "directory", "type": "current-working-dir", "rawValue": true, "color": "hex:89b4fa", "metadata": { "abbreviateHome": "true", "segments": "1" } },
+      { "id": "branch", "type": "git-branch", "rawValue": true, "color": "hex:cba6f7", "metadata": { "hide": "no-git" } },
+      { "id": "sync", "type": "git-ahead-behind", "color": "hex:cba6f7", "metadata": { "hide": "no-git,no-upstream,zero" } }
+    ],
+    [
+      { "id": "model", "type": "model", "rawValue": true, "color": "hex:b4befe" },
+      { "id": "effort", "type": "thinking-effort", "rawValue": true, "color": "hex:b4befe" },
+      { "id": "context-tokens", "type": "context-length", "rawValue": true, "color": "hex:a6e3a1", "merge": true },
+      { "id": "context-slash", "type": "custom-text", "customText": "/", "color": "hex:a6e3a1", "merge": true },
+      { "id": "context-window", "type": "context-window", "rawValue": true, "color": "hex:a6e3a1", "merge": true },
+      { "id": "context-dash", "type": "custom-text", "customText": " - ", "color": "hex:a6e3a1", "merge": true },
+      { "id": "context", "type": "context-percentage", "rawValue": true, "color": "hex:a6e3a1" }
+    ],
+    [
+      { "id": "speed-recent", "type": "output-speed", "color": "hex:a6adc8", "metadata": { "windowSeconds": "60", "label": "Out 60s: ", "hide": "no-data" } },
+      { "id": "speed-session", "type": "output-speed", "color": "hex:a6adc8", "metadata": { "label": "avg: ", "hide": "no-data" } }
+    ]
+  ]
+}

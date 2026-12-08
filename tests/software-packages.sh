@@ -335,21 +335,23 @@ for arch in arm64 amd64; do
 done
 
 # Check chezmoi's persistent hook state in the disposable fixture.
+# Scope to the package hook: other scripts would change the real host.
+hook_target=$tmp/home/.chezmoiscripts/10-install-packages.sh
 mock brew << 'SCRIPT'
 printf '%s\n' invoked >> "$HOME/brew-invocations"
 cat > "$HOME/brew-manifest"
 SCRIPT
 data='{"chezmoi":{"os":"darwin","arch":"arm64"}}'
-cm apply --include=scripts
-cm diff --include=scripts > "$tmp/diff"
+cm apply --include=scripts -- "$hook_target"
+cm diff --include=scripts -- "$hook_target" > "$tmp/diff"
 test ! -s "$tmp/diff"
-cm apply --include=scripts
+cm apply --include=scripts -- "$hook_target"
 test "$(wc -l < "$tmp/home/brew-invocations" | tr -d ' ')" -eq 1
 
 printf '%s\n' 'brew "example-test-package"' >> "$fixture_source/packages/Brewfile"
-cm diff --include=scripts > "$tmp/diff"
+cm diff --include=scripts -- "$hook_target" > "$tmp/diff"
 grep -Fq 'brew "example-test-package"' "$tmp/diff"
-cm apply --include=scripts
+cm apply --include=scripts -- "$hook_target"
 test "$(wc -l < "$tmp/home/brew-invocations" | tr -d ' ')" -eq 2
 grep -Fxq 'brew "example-test-package"' "$tmp/home/brew-manifest"
 test ! -e "$tmp/home/.zshrc"

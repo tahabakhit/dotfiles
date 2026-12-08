@@ -1,0 +1,20 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.destDir .chezmoi.homeDir) -}}
+#!/bin/sh
+# macOS settings that differ from the defaults. Reruns when this file changes.
+# Some take effect after logging out and in.
+set -eu
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+defaults write NSGlobalDomain com.apple.mouse.scaling -float 1
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.finder AppleShowAllFiles -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+# VS Code opens JSON and Markdown (duti comes from the Brewfile).
+if command -v duti > /dev/null 2>&1; then
+    duti -s com.microsoft.VSCode public.json all
+    duti -s com.microsoft.VSCode net.daringfireball.markdown all
+fi
+killall Dock Finder 2> /dev/null || true
+{{ end -}}

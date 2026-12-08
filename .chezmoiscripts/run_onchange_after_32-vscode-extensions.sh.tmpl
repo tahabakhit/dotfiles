@@ -1,0 +1,19 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.destDir .chezmoi.homeDir) -}}
+#!/bin/sh
+# Installs the VS Code extensions in macos/vscode-extensions.txt (pinned as
+# id@version) that are missing. Never uninstalls or upgrades. Reruns when the
+# list changes. Refresh the list with:
+#   code --list-extensions --show-versions > macos/vscode-extensions.txt
+# {{ include "macos/vscode-extensions.txt" | sha256sum }}
+set -u
+export NODE_OPTIONS=--no-deprecation
+code=$(command -v code || true)
+[ -n "$code" ] || code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+[ -x "$code" ] || { echo "vscode-extensions: VS Code not installed yet" >&2; exit 0; }
+installed=$("$code" --list-extensions 2> /dev/null | tr '[:upper:]' '[:lower:]')
+while IFS= read -r ext; do
+    [ -n "$ext" ] || continue
+    printf '%s\n' "$installed" | grep -qx "$(printf '%s' "${ext%%@*}" | tr '[:upper:]' '[:lower:]')" && continue
+    "$code" --install-extension "$ext" > /dev/null || echo "vscode-extensions: $ext failed" >&2
+done < {{ joinPath .chezmoi.sourceDir "macos/vscode-extensions.txt" | quote }}
+{{ end -}}

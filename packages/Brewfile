@@ -1,37 +1,259 @@
+# Homebrew packages for macOS: the portable tools from the README plus the
+# macOS apps and CLIs used on every machine. Employer-specific tools stay out.
+tap "bats-core/bats-core"
+tap "marsanne/cask"
+
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# Static checker for GitHub Actions workflow files
+brew "actionlint"
+# Strip or convert ANSI codes into HTML, (La)Tex, RTF, or BBCode
+brew "ansifilter"
+# Code searching, linting, rewriting
+brew "ast-grep"
+# Command-line interface for SQLite
+brew "sqlite"
+# GNU internationalization (i18n) and localization (l10n) library
+brew "gettext"
+# Bourne-Again SHell, a UNIX command interpreter
+brew "bash"
+# Programmable completion for Bash 4.2+
+brew "bash-completion@2"
+# Clone of cat(1) with syntax highlighting and Git integration
+brew "bat"
+# Bash Automated Testing System
+brew "bats-core"
+# Implementation of the DNS protocols
+brew "bind"
+# Resource monitor. C++ version and continuation of bashtop and bpytop
+brew "btop"
+# Versatile and fast Unicode/ASCII/ANSI graphics renderer
+brew "chafa"
+# Manage your dotfiles across multiple diverse machines, securely
+brew "chezmoi"
+# Cross-platform make
+brew "cmake"
+# Container runtimes on MacOS (and Linux) with minimal setup
+brew "colima"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Package acting as bridge between Node projects and their package managers
+brew "corepack"
+# GNU File, Shell, and Text utilities
+brew "coreutils"
+# Get a file from an HTTP, HTTPS or FTP server
+brew "curl"
+# Tools to manipulate dates with a focus on financial data
+brew "dateutils"
+# File comparison utilities
+brew "diffutils"
+# Load/unload environment variables based on $PWD
+brew "direnv"
+# Utility to configure multi-display resolutions and arrangements
+brew "displayplacer"
+# Pack, ship and run any application as a lightweight container
+brew "docker"
+# Isolated development environments using Docker
+brew "docker-compose"
+# Platform keystore credential helper for Docker
+brew "docker-credential-helper"
+# Embeddable SQL OLAP Database Management System
+brew "duckdb"
+# Select default apps for documents and URL schemes on macOS
+brew "duti"
+# Tool to verify that your files are in harmony with your .editorconfig
+brew "editorconfig-checker"
+# Modern, maintained replacement for ls
+brew "eza"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# Collection of GNU find, xargs, and locate
+brew "findutils"
+# Lock file during command
+brew "flock"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GNU awk utility
+brew "gawk"
+# GitHub command-line tool
+brew "gh"
+# Distributed revision control system
+brew "git"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
+# Git extension for versioning large files
+brew "git-lfs"
+# Render markdown on the CLI
+brew "glow"
+# Command-line option parsing utility
+brew "gnu-getopt"
+# GNU implementation of the famous stream editor
+brew "gnu-sed"
+# GNU version of the tar archiving utility
+brew "gnu-tar"
+# GNU implementation of time utility
+brew "gnu-time"
+# GNU implementation of which utility
+brew "gnu-which"
+# Open source programming language to build simple/reliable/efficient software
+brew "go"
+# Apply a diff file to an original
+brew "gpatch"
+# Graph visualization software from AT&T and Bell Labs
+brew "graphviz"
+# GNU grep, egrep and fgrep
+brew "grep"
+# Popular GNU data compression program
+brew "gzip"
+# Sort Python imports automatically
+brew "isort"
+# JSON diff and patch
+brew "jd"
+# JSON output from a shell
+brew "jo"
+# Lightweight and flexible command-line JSON processor
+brew "jq"
+# Swiss-army knife of markup format conversion
+brew "pandoc"
+# Interactive environments for writing and running code
+brew "jupyterlab"
+# Handy way to save and run project-specific commands
+brew "just"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Utility for directing compilation
+brew "make"
+# Small Emacs-like editor
+brew "mg"
+# Remote terminal application
+brew "mosh"
+# Node version management
+brew "n"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Small build system for use with gyp or CMake
+brew "ninja"
+# Shell command parallelization utility
+brew "parallel"
+# Package compiler and linker metadata toolkit
+brew "pkgconf"
+# Fast, disk space efficient package manager
+brew "pnpm", link: false
+# Python package management tool
+brew "poetry"
+# PDF rendering library (based on the xpdf-3.0 code base)
+brew "poppler"
+# Cross-platform library for audio I/O
+brew "portaudio"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.11"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.12"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.13"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.14"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# 7-Zip is a file archiver with a high compression ratio
+brew "sevenzip"
+# Autoformat shell script source code
+brew "shfmt"
+# Cross-shell prompt for astronauts
+brew "starship"
+# Terminal multiplexer
+brew "tmux"
+# Find and verify credentials
+brew "trufflehog"
+# Extraction utility for .zip compressed archives
+brew "unzip"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
+# Display word differences between text files
+brew "wdiff"
+# CLI for Git worktree management, designed for parallel AI agent workflows
+brew "worktrunk"
+# Linter for YAML files
+brew "yamllint"
+# Blazing fast terminal file manager written in Rust, based on async I/O
+brew "yazi"
+# Command-line tool that draw plots on the terminal
+brew "youplot"
+# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "yq"
+# Compression and file packaging/archive utility
+brew "zip"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# UNIX shell (command interpreter)
+brew "zsh"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Additional completion definitions for zsh
+brew "zsh-completions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"
+# Common assertions for Bats
+brew "bats-core/bats-core/bats-assert", trusted: true
+# Common filesystem assertions for Bats
+brew "bats-core/bats-core/bats-file", trusted: true
+# Supporting library for Bats test helpers
+brew "bats-core/bats-core/bats-support", trusted: true
 brew "adrs"
 brew "age"
-brew "ast-grep"
 brew "atuin"
-brew "bat"
 brew "difftastic"
-brew "direnv"
-brew "fd"
-brew "fzf"
-brew "gh"
 brew "gitleaks"
 brew "htop"
 brew "hyperfine"
-brew "jq"
-brew "just"
 brew "llm"
 brew "mise"
-brew "neovim"
-brew "node"
 brew "promptfoo"
 brew "repomix"
 brew "restic"
-brew "ripgrep"
-brew "shellcheck"
 brew "sops"
-brew "starship"
-brew "tmux"
-brew "uv"
-brew "yazi"
-brew "yq"
-brew "zoxide"
-brew "zsh"
-brew "zsh-autosuggestions"
-brew "zsh-syntax-highlighting"
 
+# Command-line helper for the 1Password password manager
+cask "1password-cli@beta"
+# Password manager
+cask "1password@beta"
+# Enable Windows-like alt-tab
+cask "alt-tab"
+# The Ultimate Homebrew Companion
+cask "marsanne/cask/cork", trusted: true
+cask "font-caskaydia-cove-nerd-font"
+cask "font-fira-code-nerd-font"
+cask "font-hack-nerd-font"
+cask "font-jetbrains-mono"
 cask "font-jetbrains-mono-nerd-font"
+cask "font-meslo-lg-nerd-font"
+cask "font-symbols-only-nerd-font"
+cask "font-ubuntu-mono-nerd-font"
+# Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
+# Web browser
+cask "google-chrome"
+# Mouse utility to add gesture functions and smooth scrolling to 3rd party mice
+cask "mac-mouse-fix"
+# Offline speech-to-text
+cask "handy"
+# Remote desktop host for Jump Desktop
+cask "jump-desktop-connect"
+# Intercept, modify, replay, save HTTP/S traffic
+cask "mitmproxy"
+# Smooths scrolling and set mouse scroll directions independently
+cask "mos"
+# Trackpad and mouse gestures
+cask "multitouch"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Desktop client for Proton Pass
+cask "proton-pass"
+# Launcher and productivity tool
+cask "raycast"
+# Terminal-based web browser
+cask "terminal-browser"
+# Open-source code editor
+cask "visual-studio-code"

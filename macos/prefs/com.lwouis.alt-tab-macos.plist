@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>appearanceSize</key>
+	<string>3</string>
+	<key>appearanceStyle</key>
+	<string>2</string>
+	<key>holdShortcut</key>
+	<dict>
+		<key>secureData</key>
+		<data>
+		YnBsaXN0MDDUAQIDBAUGGx5ZJGFyY2hpdmVyWCRvYmplY3RzVCR0b3BYJHZl
+		cnNpb25fEA9OU0tleWVkQXJjaGl2ZXKlBwgTFBVVJG51bGzWCQoLDA0ODxAQ
+		ERIQViRjbGFzc1pjaGFyYWN0ZXJzXxAbY2hhcmFjdGVyc0lnbm9yaW5nTW9k
+		aWZpZXJzV2tleUNvZGVdbW9kaWZpZXJGbGFnc1d2ZXJzaW9ugASAAIACgAMR
+		//8SABAAANIWFxgZWCRjbGFzc2VzWiRjbGFzc25hbWWiGRpaU1JTaG9ydGN1
+		dFhOU09iamVjdNEcHVRyb290gAESAAGGoAgRGyQpMkRKUF1kb42Vo6utr7Gz
+		trvAydTX4uvu8/UAAAAAAAABAQAAAAAAAAAfAAAAAAAAAAAAAAAAAAAA+g==
+		</data>
+		<key>string</key>
+		<string>⌘</string>
+	</dict>
+	<key>menubarIconShown</key>
+	<string>false</string>
+	<key>shortcutStyle</key>
+	<integer>0</integer>
+	<key>updatePolicy</key>
+	<string>1</string>
+</dict>
+</plist>
