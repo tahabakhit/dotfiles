@@ -37,10 +37,10 @@ if command -v npm > /dev/null 2>&1; then
     fi
 fi
 
-# Claude Code, Anthropic's native installer into ~/.local/bin (skipped when
-# it is already installed by any means).
+# Claude Code, Anthropic's native installer into ~/.local/bin, pinned to a
+# tested release (skipped when it is already installed by any means).
 if ! command -v claude > /dev/null 2>&1; then
-    curl -fsSL https://claude.ai/install.sh | bash || echo "cli-tools: Claude Code install failed" >&2
+    curl -fsSL https://claude.ai/install.sh | bash -s 2.1.339 || echo "cli-tools: Claude Code install failed" >&2
 fi
 
 # Rex installs its own agent skill and hooks; they are not managed here.

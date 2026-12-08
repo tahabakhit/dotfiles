@@ -87,7 +87,7 @@ VS Code extensions come from `macos/vscode-extensions.txt`, pinned as
 
 After every apply, with `softwareSetup` on, a script installs user-level CLIs
 the OS packages do not carry: uv tools (markitdown, trafilatura, copier, ruff,
-ty, vcstool), ccstatusline from npm, Claude Code from its native installer,
+ty, vcstool), ccstatusline from npm, Claude Code (a pinned version) from its native installer,
 and Rex's agent skill. Each tool is pinned, and dependencies resolve only to
 releases published before the script's `CUTOFF` date (`uv --exclude-newer`,
 `npm --before`). Raise a pin and `CUTOFF` together, on purpose. The script

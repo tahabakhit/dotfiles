@@ -42,6 +42,10 @@ git config --local hooks.preCommitCommand 'sh tests/verify.sh'
 
 A cloned repository cannot set this for you; only its local config is read.
 
+Config-based hooks need a recent Git; older versions ignore them silently.
+After each apply a script probes `git hook run` and warns if the installed Git
+would skip the check. The macOS Brewfile installs a current Git.
+
 ## Pi profile
 
 Pi is the only agent harness Dotfiles configures. Chezmoi renders
