@@ -1,5 +1,5 @@
 {{- include "packages/Brewfile" -}}
 {{ if eq .chezmoi.arch "arm64" -}}
-tap "dicklesworthstone/tap"
+tap "dicklesworthstone/tap", trusted: { formulae: ["cass"] }
 brew "dicklesworthstone/tap/cass"
 {{ end -}}
