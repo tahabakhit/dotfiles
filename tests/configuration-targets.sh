@@ -148,6 +148,11 @@ if cm managed --include=files --path-style=relative | grep -Fxq .config/git/allo
     printf 'Rendered allowed_signers without a signing key.\n' >&2
     exit 1
 fi
+data='{"chezmoi":{"os":"linux","arch":"amd64","hostname":"portable-fixture"},"gitName":"Jane \"JJ\" Doe # Work \\ x","gitEmail":"jane;doe@example.org"}'
+cm cat -- "$git_config" > "$tmp/answered-gitconfig"
+test "$(answer_value user.name)" = 'Jane "JJ" Doe # Work \ x'
+test "$(answer_value user.email)" = 'jane;doe@example.org'
+data=$saved_data
 printf 'init answers in Git config: ok\n'
 
 # The opt-in pre-commit check runs only a command from the repository's local config.
@@ -161,6 +166,34 @@ if (cd "$check_repo" && sh "$tmp/pre-commit-checks" 2>/dev/null); then
     exit 1
 fi
 printf 'opt-in pre-commit check: ok\n'
+
+# End to end through Git's config-based hook, where the installed Git supports it.
+probe=$tmp/hook-probe
+git init -q "$probe"
+git -C "$probe" config hook.probe.event pre-commit
+git -C "$probe" config hook.probe.command 'exit 3'
+hook_status=0
+(cd "$probe" && git hook run pre-commit > /dev/null 2>&1) || hook_status=$?
+if [ "$hook_status" -eq 3 ]; then
+    hook_home=$tmp/hook-home
+    mkdir -p "$hook_home/.config/git"
+    cm cat -- "$git_config" > "$hook_home/.gitconfig"
+    cp "$tmp/pre-commit-checks" "$hook_home/.config/git/pre-commit-checks"
+    chmod +x "$hook_home/.config/git/pre-commit-checks"
+    clean_repo=$tmp/clean-repo
+    git init -q "$clean_repo"
+    # Exit 0 proves the global hook exists and ran; a missing hook fails.
+    (cd "$clean_repo" && HOME=$hook_home XDG_CONFIG_HOME=$hook_home/.config GIT_CONFIG_NOSYSTEM=1 \
+        git hook run pre-commit)
+    if (cd "$check_repo" && HOME=$hook_home XDG_CONFIG_HOME=$hook_home/.config GIT_CONFIG_NOSYSTEM=1 \
+        git hook run pre-commit > /dev/null 2>&1); then
+        printf 'Global hook did not run the failing opt-in command.\n' >&2
+        exit 1
+    fi
+    printf 'config-based hook end to end: ok\n'
+else
+    printf 'config-based hook end to end: skipped (%s ignores config-based hooks)\n' "$(git --version)"
+fi
 
 # Worktree root and 1Password agent key order come from init answers.
 saved_data=$data
@@ -193,6 +226,9 @@ for script in 30-macos-defaults.sh 31-app-prefs.sh 32-vscode-extensions.sh 40-cl
 done
 data='{"chezmoi":{"os":"linux","arch":"amd64","hostname":"portable-fixture"},"softwareSetup":false}'
 test -z "$(cm cat -- "$tmp/home/.chezmoiscripts/40-cli-tools.sh")"
+cm cat -- "$tmp/home/.chezmoiscripts/50-git-hooks-check.sh" > "$tmp/script"
+sh -n "$tmp/script"
+sh "$tmp/script"
 rm -r "$fixture_source/.chezmoiscripts"
 data=$saved_data
 printf 'workstation scripts: ok\n'

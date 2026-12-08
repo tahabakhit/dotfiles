@@ -1,0 +1,18 @@
+{{- if eq .chezmoi.destDir .chezmoi.homeDir -}}
+#!/bin/sh
+# The global pre-commit check (hook.repo-checks in ~/.gitconfig) needs a Git
+# with config-based hooks; older Git ignores the setting silently, so a
+# repository's opt-in check would stop blocking commits. Probe and warn.
+set -u
+command -v git > /dev/null 2>&1 || exit 0
+probe=$(mktemp -d) || exit 0
+trap 'rm -rf -- "$probe"' EXIT HUP INT TERM
+git -C "$probe" init -q &&
+    git -C "$probe" config hook.dotfiles-probe.event pre-commit &&
+    git -C "$probe" config hook.dotfiles-probe.command 'exit 3'
+(cd "$probe" && git hook run pre-commit > /dev/null 2>&1)
+if [ $? -ne 3 ]; then
+    printf '%s\n' "git-hooks: $(git --version) ignores config-based hooks, so per-repository pre-commit checks will not run. Install a newer Git." >&2
+fi
+exit 0
+{{ end -}}

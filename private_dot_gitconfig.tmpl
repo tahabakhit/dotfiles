@@ -2,16 +2,19 @@
 {{- $email := get . "gitEmail" | default "" -}}
 {{- $key := get . "gitSigningKey" | default "" -}}
 {{- $gh := lookPath "gh" | default "gh" -}}
+{{- /* Git config values: double-quoted, with backslashes and quotes escaped. */ -}}
+{{- $qname := printf "\"%s\"" ($name | replace "\\" "\\\\" | replace "\"" "\\\"") -}}
+{{- $qemail := printf "\"%s\"" ($email | replace "\\" "\\\\" | replace "\"" "\\\"") -}}
 {{- $hosts := concat (list "github.com" "gist.github.com") ((get . "gitHubHosts" | default "") | splitList " " | compact) | uniq -}}
 # Managed by chezmoi. Machine answers come from `chezmoi init`; anything else
 # a machine or tool needs goes in ~/.config/git/local.gitconfig (included last).
 {{- if or $name $email $key }}
 [user]
 {{- if $name }}
-	name = {{ $name }}
+	name = {{ $qname }}
 {{- end }}
 {{- if $email }}
-	email = {{ $email }}
+	email = {{ $qemail }}
 {{- end }}
 {{- if $key }}
 	signingkey = {{ $key }}
