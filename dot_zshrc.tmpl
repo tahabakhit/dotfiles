@@ -91,6 +91,21 @@ _dotfiles_source_plugin() {
 }
 
 # fzf >=0.48 embeds integration; older distro versions provide shell scripts.
+# Worktrunk defines a wt function so `wt switch` can change this shell's directory.
+if (( $+commands[wt] )); then
+    eval "$(command wt config shell init zsh)"
+fi
+
+# Bun's completions, when Bun is installed in its default location.
+[[ ! -s $HOME/.bun/_bun ]] || source "$HOME/.bun/_bun"
+
+# Over SSH, macOS can't show the Keychain unlock dialog; unlock once here.
+if [[ $OSTYPE == darwin* && -n $SSH_CONNECTION && -t 0 ]] && (( $+commands[security] )) &&
+    ! security show-keychain-info "$HOME/Library/Keychains/login.keychain-db" 2> /dev/null; then
+    print "Login keychain is locked; unlocking for this SSH session."
+    security unlock-keychain "$HOME/Library/Keychains/login.keychain-db"
+fi
+
 # Widget setup needs a real terminal; fzf's option restore otherwise warns about
 # ZLE in non-TTY interactive checks such as zsh -lic true.
 if (( $+commands[fzf] )) && [[ -o zle && -t 0 && -t 1 ]]; then
