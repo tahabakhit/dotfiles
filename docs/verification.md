@@ -2,7 +2,7 @@
 
 From the Dotfiles repo root, run `sh tests/verify.sh`. It needs chezmoi, Zsh,
 Bash, Git, jq and a working pseudo-terminal for the shell integration test.
-Starship is parsed if available. A Dari checkout is not needed.
+Starship is parsed if available.
 
 The gate checks the managed file inventory on Linux and macOS, renders
 configs from an isolated source into disposable homes, and exercises the

@@ -1,0 +1,3 @@
+# Keep upstream defaults; no mount/sudo binding or application-key takeover.
+[mgr]
+prepend_keymap = []

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Global pre-commit check, run by Git's config-based hook
+# `hook.repo-checks` before the repository's own pre-commit hook, which Git
+# still runs as usual. Runs the repository's opt-in check.
+set -u
+
+# Opt-in per repository, read from that repository's own .git/config only, so a
+# cloned repository cannot choose what runs here.
+check=$(git config --local --get hooks.preCommitCommand 2>/dev/null || true)
+if [ -n "$check" ]; then
+    top=$(git rev-parse --show-toplevel) || exit 1
+    if ! (cd "$top" && sh -c "$check"); then
+        echo "pre-commit: '$check' failed. Fix it before committing." >&2
+        exit 1
+    fi
+fi

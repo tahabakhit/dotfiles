@@ -1,8 +1,10 @@
 # dotfiles
 
 Portable personal configuration for Linux and macOS, managed directly with
-chezmoi. A full apply can install OS packages and provision Terminal UI for an
-initialized Pi profile, the only agent profile Dotfiles manages. See the
+chezmoi. Every machine, work or personal, starts from the same source; the
+few machine differences come from answers `chezmoi init` asks once. A full
+apply can install OS packages, renders the Pi profile (the only agent profile
+Dotfiles manages) and provisions Pi Terminal UI once Pi is set up. See the
 [new-computer checklist](docs/setup.md) for prerequisites and the first apply,
 or the [skills guide](agents/docs/how-to/skills.md) for separate skill setup.
 
@@ -68,18 +70,18 @@ architecture coverage and sources.
 | Zsh environment | `~/.zshenv` | PATH, Neovim as editor, and local environment overrides | Package hook |
 | Zsh login | `~/.zprofile` | Restores the managed PATH after macOS `path_helper` | Package hook |
 | Interactive Zsh | `~/.zshrc` | History, completions, aliases, and `ports`, `rgs`, `rgf`, and Yazi's `y` helper. Loads fzf, zoxide, direnv, Starship, zsh-autosuggestions, and zsh-syntax-highlighting when present. | Package hook |
-| Git | `~/.gitconfig` | Local include for identity, credentials, and signing | Setup prerequisite |
+| Git | `~/.gitconfig`, `~/.config/git/` | Identity and optional 1Password SSH signing from `chezmoi init` answers, gh credential helpers, defaults, aliases, an opt-in per-repository pre-commit check, and a local include | Setup prerequisite |
 | GitHub CLI | `~/.config/gh/config.yml` | HTTPS protocol and `gh co` for `gh pr checkout` | Package hook when available |
 | Ghostty | `~/.config/ghostty/config.ghostty` | Mocha theme, JetBrains Mono Nerd Font, terminal layout, scrollback, shell integration, and clipboard shortcuts | Package hook when available |
 | Starship | `~/.config/starship.toml` | Two-line prompt with Git status, language runtimes, command duration, and Mocha colors | Package hook when available |
 | tmux | `~/.config/tmux/tmux.conf` | Mocha status bar and borders, mouse, scrollback, split and reload keys, and clipboard integration | Package hook |
-| Yazi | `~/.config/yazi/yazi.toml`, `~/.config/yazi/theme.toml` | Hidden files and sizes, Neovim text opener, and Mocha theme | Package hook when available |
+| Yazi | `~/.config/yazi/` | Hidden files and sizes, Neovim text opener, Mocha theme, and the vendored full-border and Git status plugins | Package hook when available |
 | Keychain helpers | `~/.local/bin/secret`, `~/.local/bin/secret-set` | Read and store items through the macOS Keychain or Linux Secret Service | Helpers deployed by chezmoi. On Linux, `secret-tool` uses an active Secret Service session. |
 | Shared Mocha palette | `.chezmoidata/palette.json` | Colors for Ghostty, Starship, tmux, Yazi, and Zsh completion | Chezmoi template data |
 | Pi instructions | `~/.pi/agent/` | Global and provider-specific guidance | [Pi profile](docs/configuration.md#pi-profile) |
 
-Machine-local overrides live in `~/.zshenv.local`, `~/.zshrc.local`, and
-`~/.config/git/local.gitconfig`. GitHub CLI authentication is stored in
+Machine-local overrides and drop-ins live in `~/.config/zsh/{env.d,conf.d}/`,
+`~/.zshenv.local`, `~/.zshrc.local`, and `~/.config/git/local.gitconfig`. GitHub CLI authentication is stored in
 `~/.config/gh/hosts.yml`. See the [configuration guide](docs/configuration.md).
 
 See the [docs map](docs/README.md) and [source verification](docs/verification.md).
