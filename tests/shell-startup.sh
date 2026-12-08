@@ -16,7 +16,7 @@ for target in .zshenv .zprofile .zshrc; do
     "$zsh_bin" -f -n "$tmp/home/$target"
 done
 mkdir -p "$tmp/bin" "$tmp/home/go/bin"
-for tool in starship zoxide direnv; do
+for tool in starship zoxide direnv wt; do
     # The generated mock expands its own arguments and environment.
     # shellcheck disable=SC2016
     printf '#!/bin/sh\nprintf "%%s %%s\\n" "%s" "$*" >> "$TEST_LOG"\nprintf "true\\n"\n' "$tool" > "$tmp/bin/$tool"
@@ -52,7 +52,8 @@ for mode in -c -lc -ic -lic; do
     -ic | -lic)
         test "$(cat "$tmp/log")" = 'starship init zsh
 zoxide init zsh
-direnv hook zsh'
+direnv hook zsh
+wt config shell init zsh'
         ;;
     *) test ! -e "$tmp/log" ;;
     esac

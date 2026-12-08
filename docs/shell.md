@@ -13,7 +13,10 @@ Package-owned Zsh plugins load when found. Starship supplies the prompt,
 zoxide adds `z`, fzf adds fuzzy history and completion, and direnv loads
 environments you approve. The `y` helper changes the shell directory on a
 successful Yazi exit using Yazi's cwd file. `ports` lists listening TCP
-ports, and `rgs` and `rgf` search contents and file names.
+ports, and `rgs` and `rgf` search contents and file names. Worktrunk's shell
+integration lets `wt switch` change directory, Bun's completions load when
+Bun is installed, and on macOS an SSH session unlocks the login keychain
+once, because macOS cannot show the unlock dialog over SSH.
 
 ### Keychain secrets
 
