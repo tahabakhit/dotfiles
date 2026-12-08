@@ -19,8 +19,8 @@ fixture_init() {
         mkdir -p "$tmp/$dir"
     done
     cp -R "$repo"/.chezmoiignore "$repo"/.chezmoidata "$repo"/.chezmoitemplates \
-        "$repo"/agents "$repo"/packages "$repo"/scripts "$repo"/systems \
-        "$repo"/dot_* "$repo"/private_dot_* "$fixture_source/"
+        "$repo"/agents "$repo"/packages "$repo"/macos "$repo"/scripts "$repo"/systems \
+        "$repo"/Library "$repo"/dot_* "$repo"/private_dot_* "$fixture_source/"
     printf '%b\n' "${1-}" > "$tmp/chezmoi.toml"
 }
 

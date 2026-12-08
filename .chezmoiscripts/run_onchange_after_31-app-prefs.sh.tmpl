@@ -1,0 +1,15 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.destDir .chezmoi.homeDir) -}}
+#!/bin/sh
+# Writes the curated app settings in macos/prefs/<domain>.plist key by key, so
+# keys an app keeps for itself (window frames, licences, update state) stay
+# untouched. Reruns when a prefs file changes.
+# {{ range (glob (joinPath .chezmoi.sourceDir "macos/prefs/*.plist")) }}{{ include . | sha256sum }} {{ end }}
+set -eu
+for f in {{ joinPath .chezmoi.sourceDir "macos/prefs" | quote }}/*.plist; do
+    domain=$(basename "$f" .plist)
+    plutil -p "$f" | sed -n 's/^  "\(.*\)" => .*/\1/p' | while IFS= read -r key; do
+        value=$(/usr/libexec/PlistBuddy -x -c "Print :\"$key\"" "$f" | sed -e '1,3d' -e '$d')
+        defaults write "$domain" "$key" "$value"
+    done
+done
+{{ end -}}

@@ -1,0 +1,9 @@
+#!/bin/zsh
+set -euo pipefail
+
+dir="${1:-$PWD}"
+if [[ ! -d "$dir" ]]; then
+  dir="$(dirname "$dir")"
+fi
+
+exec open -na "/Applications/Ghostty.app" --args "--working-directory=$dir"

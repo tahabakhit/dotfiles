@@ -16,6 +16,8 @@ answer empty to skip the feature. After the template changes, rerun
 | `gitName`, `gitEmail` | `Git name`, `Git email` | `[user]` name and email in `~/.gitconfig` |
 | `gitSigningKeyRef` | `1Password signing key reference`: a secret reference to the SSH public key field, such as `op://Vault/Item/public key` | `chezmoi init` reads the key once with `op read` and stores it as `gitSigningKey`. Commits and tags are signed through 1Password's `op-ssh-sign`, and `~/.config/git/allowed_signers` is rendered. Applies never call `op`. Delete `gitSigningKey` and rerun `chezmoi init` to read it again |
 | `gitHubHosts` | `Extra GitHub hosts`, space-separated | `gh auth git-credential` becomes the credential helper for each host, in addition to github.com and gist.github.com |
+| `worktreeRoot` | `Worktree root folder` (default `~/dev/.worktrees`) | Worktrunk creates worktrees under `<root>/<repo>/<branch>` |
+| `opSshAgentKeys` | `1Password SSH agent keys`: entries `Vault` or `Vault/Item`, separated by `;`, in the order to offer them | Renders `~/.config/1Password/ssh/agent.toml`. Without an answer the file is not managed and 1Password keeps its default |
 
 To answer non-interactively, pass each prompt text with its value:
 `chezmoi init --promptString 'Git name=Your Name,Git email=you@example.org'`.
@@ -86,6 +88,7 @@ editing managed files. Chezmoi never manages them.
 | `~/.config/ghostty/config.local.ghostty` | Ghostty settings that override `config.ghostty` |
 | `~/.config/git/local.gitconfig` | Git settings that override the managed config |
 | `~/.config/gh/hosts.yml` | GitHub CLI's host and authentication state |
+| `~/.config/rex/projects.tsv` | Rex project list (`label<TAB>path` per line) for the palette's project actions |
 
 ## Changing a target
 

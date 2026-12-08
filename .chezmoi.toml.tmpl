@@ -16,6 +16,8 @@ delete gitSigningKey from chezmoi.toml to read it again.
 {{-   $signingKey = output "op" "read" $signingRef | trim -}}
 {{- end -}}
 {{- $ghHosts := promptStringOnce . "gitHubHosts" "Extra GitHub hosts" "" -}}
+{{- $worktreeRoot := promptStringOnce . "worktreeRoot" "Worktree root folder" "~/dev/.worktrees" -}}
+{{- $opKeys := promptStringOnce . "opSshAgentKeys" "1Password SSH agent keys" "" -}}
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
@@ -24,5 +26,7 @@ gitEmail = {{ $email | quote }}
 gitSigningKeyRef = {{ $signingRef | quote }}
 gitSigningKey = {{ $signingKey | quote }}
 gitHubHosts = {{ $ghHosts | quote }}
+worktreeRoot = {{ $worktreeRoot | quote }}
+opSshAgentKeys = {{ $opKeys | quote }}
 softwareSetup = {{ dig "softwareSetup" true . }}
 piTerminalUI = {{ dig "piTerminalUI" true . }}

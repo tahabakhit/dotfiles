@@ -12,7 +12,9 @@ or the [skills guide](agents/docs/how-to/skills.md) for separate skill setup.
 
 The hook uses Homebrew on macOS, pacman on Arch-family systems, APT on
 Debian and Ubuntu, and DNF on mutable Fedora and RHEL systems. Mise is
-installed as a regular tool for use in your own projects.
+installed as a regular tool for use in your own projects. On macOS the
+Brewfile also installs the apps and extra CLIs used on every Mac; see
+[macOS apps and extra tools](docs/software.md#macos-apps-and-extra-tools).
 
 The Linux columns show the exact package names requested from enabled
 repositories. The hook installs available packages and lists missing
@@ -76,6 +78,10 @@ architecture coverage and sources.
 | Starship | `~/.config/starship.toml` | Two-line prompt with Git status, language runtimes, command duration, and Mocha colors | Package hook when available |
 | tmux | `~/.config/tmux/tmux.conf` | Mocha status bar and borders, mouse, scrollback, split and reload keys, and clipboard integration | Package hook |
 | Yazi | `~/.config/yazi/` | Hidden files and sizes, Neovim text opener, Mocha theme, and the vendored full-border and Git status plugins | Package hook when available |
+| Rex, Worktrunk | `~/.config/rex/`, `~/.config/worktrunk/config.toml` | Key bindings and project palette actions; worktree root from `chezmoi init` and ignored-file copy for new worktrees | Package hook (macOS Rex: vendor download) |
+| macOS apps | VS Code, Ghostty extras, Mac Mouse Fix, Handy, Rex and AltTab preferences, macOS defaults | See [apps](docs/apps.md) | macOS Brewfile |
+| 1Password SSH agent | `~/.config/1Password/ssh/agent.toml` | Key order from `chezmoi init`, only when answered | 1Password |
+| Claude Code statusline | `~/.config/ccstatusline/settings.json` | Statusline layout | CLI tools script |
 | Keychain helpers | `~/.local/bin/secret`, `~/.local/bin/secret-set` | Read and store items through the macOS Keychain or Linux Secret Service | Helpers deployed by chezmoi. On Linux, `secret-tool` uses an active Secret Service session. |
 | Shared Mocha palette | `.chezmoidata/palette.json` | Colors for Ghostty, Starship, tmux, Yazi, and Zsh completion | Chezmoi template data |
 | Pi instructions | `~/.pi/agent/` | Global and provider-specific guidance | [Pi profile](docs/configuration.md#pi-profile) |

@@ -1,0 +1,7 @@
+# Worktree root comes from the `worktreeRoot` answer to chezmoi init.
+worktree-path = "{{ get . "worktreeRoot" | default "~/dev/.worktrees" }}/{{ "{{ remote_repo }}" }}/{{ "{{ branch | sanitize }}" }}"
+
+# New worktrees get the main checkout's ignored files (local env, settings)
+# before any agent or hook starts in them.
+[pre-start]
+copy = "wt step copy-ignored"

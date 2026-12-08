@@ -18,6 +18,11 @@ fi
 brew bundle install --no-upgrade --file=- << 'DOTFILES_BREWFILE'
 {{ includeTemplate "Brewfile.tmpl" . -}}
 DOTFILES_BREWFILE
+# Homebrew creates its share folders group-writable; zsh compinit then warns
+# about insecure directories at every shell start.
+brew_bin=$(command -v brew)
+brew_share=${brew_bin%/bin/brew}/share
+chmod go-w "$brew_share" "$brew_share/zsh" "$brew_share/zsh/site-functions" 2> /dev/null || true
 {{ if ne .chezmoi.arch "arm64" }}
 if ! command -v cass > /dev/null 2>&1; then
     printf '%s\n' 'No Homebrew cass package is available for Intel macOS.' >&2

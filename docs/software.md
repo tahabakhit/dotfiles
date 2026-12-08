@@ -70,6 +70,29 @@ The [AUR manifest](../packages/arch/aur.txt) pins the reviewed revisions in
 dependency order. The hook prefers enabled pacman repositories for those
 dependencies. Existing native packages are reused.
 
+## macOS apps and extra tools
+
+On macOS the [Brewfile](../packages/Brewfile) also installs the apps and
+extra CLIs used on every Mac: 1Password, AltTab, Raycast, VS Code, Obsidian,
+Mac Mouse Fix, Handy and others, plus GNU tools, language runtimes, linters
+and container tools. Employer-specific tools are not listed; install them
+from the repository that needs them. Refresh the file from a machine with
+`brew bundle dump --file=packages/Brewfile --taps --formulae --casks --force`,
+then remove anything machine- or employer-specific before committing.
+
+VS Code extensions come from `macos/vscode-extensions.txt`, pinned as
+`id@version`; a script installs missing ones and never upgrades.
+
+## Pinned CLI tools
+
+After every apply, with `softwareSetup` on, a script installs user-level CLIs
+the OS packages do not carry: uv tools (markitdown, trafilatura, copier, ruff,
+ty, vcstool), ccstatusline from npm, Claude Code from its native installer,
+and Rex's agent skill. Each tool is pinned, and dependencies resolve only to
+releases published before the script's `CUTOFF` date (`uv --exclude-newer`,
+`npm --before`). Raise a pin and `CUTOFF` together, on purpose. The script
+skips installed tools, never upgrades, and only warns on failure.
+
 ## Project tools and local mise settings
 
 Mise is available as a native workstation package. Configure and install

@@ -1,0 +1,50 @@
+{{- if and (dig "softwareSetup" true .) (eq .chezmoi.destDir .chezmoi.homeDir) -}}
+#!/bin/sh
+# Runs after every apply. Installs user-level CLIs the OS packages do not carry.
+# Supply-chain guard: every tool is pinned to a tested version, and dependency
+# resolution ignores anything published after CUTOFF, so a newly compromised
+# release can't slip in. Raise a pin and CUTOFF together, on purpose. Skips
+# what is installed; never upgrades. Failures warn only.
+set -u
+export PATH="$HOME/.local/bin:$PATH"
+CUTOFF=2026-11-23
+
+if command -v uv > /dev/null 2>&1; then
+    installed=$(uv tool list 2> /dev/null)
+    uv_tool() { # NAME SPEC
+        printf '%s\n' "$installed" | grep -q "^$1 " && return 0
+        uv tool install --exclude-newer "$CUTOFF" "$2" ||
+            echo "cli-tools: uv tool install $2 failed" >&2
+    }
+    uv_tool markitdown 'markitdown==0.1.8'
+    uv_tool trafilatura 'trafilatura==2.2.0'
+    uv_tool copier 'copier==9.16.0'
+    uv_tool ruff 'ruff==0.16.2'
+    uv_tool ty 'ty==0.0.70'
+    uv_tool vcstool 'vcstool==0.3.0'
+fi
+
+if command -v npm > /dev/null 2>&1; then
+    # Claude Code's statusline runs ~/.local/bin/ccstatusline.
+    if [ ! -e "$HOME/.local/bin/ccstatusline" ]; then
+        if npm ls -g --depth=0 ccstatusline > /dev/null 2>&1 ||
+            npm install -g --before="$CUTOFF" ccstatusline@2.2.34; then
+            mkdir -p "$HOME/.local/bin"
+            ln -sf "$(npm prefix -g)/bin/ccstatusline" "$HOME/.local/bin/ccstatusline"
+        else
+            echo "cli-tools: npm install -g ccstatusline failed" >&2
+        fi
+    fi
+fi
+
+# Claude Code, Anthropic's native installer into ~/.local/bin (skipped when
+# it is already installed by any means).
+if ! command -v claude > /dev/null 2>&1; then
+    curl -fsSL https://claude.ai/install.sh | bash || echo "cli-tools: Claude Code install failed" >&2
+fi
+
+# Rex installs its own agent skill and hooks; they are not managed here.
+if command -v rex > /dev/null 2>&1 && [ ! -e "$HOME/.claude/skills/rex" ]; then
+    rex skill setup || echo "cli-tools: rex skill setup failed" >&2
+fi
+{{ end -}}

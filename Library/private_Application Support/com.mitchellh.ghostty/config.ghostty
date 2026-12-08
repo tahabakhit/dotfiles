@@ -1,0 +1,11 @@
+# macOS-only Ghostty settings. Ghostty loads this file after
+# ~/.config/ghostty/config.ghostty, so the shared config stays identical on
+# every platform.
+
+# Left Option acts as Alt (terminal apps get Alt+arrows); the right Option still
+# types layout characters such as @ $ | [ ] { }.
+macos-option-as-alt = left
+
+# Herdr agent icons, if its icon font is installed.
+font-codepoint-map = U+E1A0-U+E1BA=Herdr Agent Icons Max
+font-codepoint-map = U+E1C0-U+E1C5=Herdr Agent Icons Max
