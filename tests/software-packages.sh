@@ -322,7 +322,7 @@ for arch in arm64 amd64; do
         printf '%s\n' bundle install --no-upgrade --file=-
         cat "$repo/packages/Brewfile"
         if [ "$arch" = arm64 ]; then
-            printf '%s\n' 'tap "dicklesworthstone/tap"' 'brew "dicklesworthstone/tap/cass"'
+            printf '%s\n' 'tap "dicklesworthstone/tap", trusted: { formulae: ["cass"] }' 'brew "dicklesworthstone/tap/cass"'
         fi
     } > "$tmp/expected"
     run_hook 1000 ''

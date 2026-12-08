@@ -29,10 +29,11 @@ or OSTree systems, chezmoi applies the files.
 
 Ghostty, Starship, Yazi and GitHub CLI are part of the package list. The Ghostty
 cask requires macOS 13 or later. Linux availability varies by distribution.
-On Apple silicon the hook installs `cass` from the upstream Homebrew tap.
-If Homebrew reports that the formula is untrusted, review the formula and
-its release checksum. Use `brew trust --formula dicklesworthstone/tap/cass`
-to trust the formula, then rerun the package hook.
+On Apple silicon the hook installs `cass` from the upstream Homebrew tap,
+which is run by the `cass` author. The Brewfile trusts only the `cass`
+formula from that tap (`trusted: { formulae: ["cass"] }`), so no manual
+`brew trust` step is needed and other formulae in the tap stay untrusted.
+It installs the current release; `brew upgrade` updates it.
 [Homebrew formula trust](https://docs.brew.sh/Tap-Trust)
 Intel macOS has no formula in that tap. On APT and DNF, the complete tool
 list depends on packages published in the enabled repositories. Mise is
