@@ -7,7 +7,7 @@ repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 fixture_init
 export data
 
-for source_entry in .chezmoiexternal.toml .chezmoiremove .chezmoi.toml.tmpl; do
+for source_entry in .chezmoiexternal.toml .chezmoiremove; do
     test ! -e "$repo/$source_entry"
 done
 if find "$repo"/dot_* "$repo"/private_dot_* \( -name 'run_*' -o -name 'modify_*' \
@@ -19,13 +19,23 @@ fi
 cat > "$tmp/expected-unsorted" << 'TARGETS'
 .config/gh/config.yml
 .config/ghostty/config.ghostty
+.config/git/pre-commit-checks
 .config/starship.toml
 .config/tmux/tmux.conf
+.config/yazi/init.lua
+.config/yazi/keymap.toml
+.config/yazi/plugins/PROVENANCE.md
+.config/yazi/plugins/full-border.yazi/LICENSE
+.config/yazi/plugins/full-border.yazi/main.lua
+.config/yazi/plugins/git.yazi/LICENSE
+.config/yazi/plugins/git.yazi/main.lua
+.config/yazi/plugins/git.yazi/types.lua
 .config/yazi/theme.toml
 .config/yazi/yazi.toml
 .gitconfig
 .local/bin/secret
 .local/bin/secret-set
+.pi/agent/AGENTS.md
 .zprofile
 .zshenv
 .zshrc
@@ -40,8 +50,8 @@ for platform in 'linux amd64' 'linux arm64' 'darwin arm64' 'darwin amd64'; do
     cm managed --include=files --exclude=externals --path-style=relative | LC_ALL=C sort > "$tmp/actual"
     diff -u "$tmp/expected" "$tmp/actual"
     cm managed --exclude=scripts --path-style=relative > "$tmp/managed"
-    if grep -E '^(agents|scripts|systems|\.codex|\.claude|\.copilot|\.dsh|\.pi)(/|$)' "$tmp/managed"; then
-        printf 'Managed an uninitialized client or a source-only directory.\n' >&2
+    if grep -E '^(agents|scripts|systems|\.codex|\.claude|\.copilot|\.dsh)(/|$)' "$tmp/managed"; then
+        printf 'Managed a non-Pi client or a source-only directory.\n' >&2
         exit 1
     fi
     cm status --exclude=scripts,externals --path-style=relative > "$tmp/status"
@@ -92,6 +102,46 @@ cmp "$tmp/local-git-expected" "$local_git"
 test "$(git_value user.name)" = 'Fixture User'
 test "$(git_value user.email)" = 'fixture@example.org'
 printf 'machine-local Git identity: ok\n'
+
+# chezmoi init answers render identity, signing and credential helpers.
+saved_data=$data
+data='{"chezmoi":{"os":"darwin","arch":"arm64","hostname":"portable-fixture"},"gitName":"Answer User","gitEmail":"answer@example.org","gitSigningKey":"ssh-ed25519 AAAAfixture","gitHubHosts":"git.example.org"}'
+cm cat -- "$git_config" > "$tmp/answered-gitconfig"
+answer_value() {
+    GIT_CONFIG_NOSYSTEM=1 git config --file "$tmp/answered-gitconfig" --get "$1"
+}
+test "$(answer_value user.name)" = 'Answer User'
+test "$(answer_value user.email)" = 'answer@example.org'
+test "$(answer_value user.signingkey)" = 'ssh-ed25519 AAAAfixture'
+test "$(answer_value gpg.format)" = ssh
+test "$(answer_value commit.gpgsign)" = true
+answer_value gpg.ssh.program | grep -q '/1Password.app/'
+for host in github.com gist.github.com git.example.org; do
+    GIT_CONFIG_NOSYSTEM=1 git config --file "$tmp/answered-gitconfig" --get-all "credential.https://$host.helper" |
+        grep -q 'auth git-credential$'
+done
+cm managed --include=files --path-style=relative | grep -Fxq .config/git/allowed_signers
+test "$(cm cat -- "$tmp/home/.config/git/allowed_signers")" = 'answer@example.org namespaces="git" ssh-ed25519 AAAAfixture'
+data='{"chezmoi":{"os":"linux","arch":"amd64","hostname":"portable-fixture"},"gitSigningKey":"ssh-ed25519 AAAAfixture"}'
+cm cat -- "$git_config" | grep -q 'program = /opt/1Password/op-ssh-sign'
+data=$saved_data
+if cm managed --include=files --path-style=relative | grep -Fxq .config/git/allowed_signers; then
+    printf 'Rendered allowed_signers without a signing key.\n' >&2
+    exit 1
+fi
+printf 'init answers in Git config: ok\n'
+
+# The opt-in pre-commit check runs only a command from the repository's local config.
+check_repo=$tmp/check-repo
+git init -q "$check_repo"
+cm cat -- "$tmp/home/.config/git/pre-commit-checks" > "$tmp/pre-commit-checks"
+(cd "$check_repo" && sh "$tmp/pre-commit-checks")
+git -C "$check_repo" config --local hooks.preCommitCommand 'exit 3'
+if (cd "$check_repo" && sh "$tmp/pre-commit-checks" 2>/dev/null); then
+    printf 'Failing opt-in pre-commit command was ignored.\n' >&2
+    exit 1
+fi
+printf 'opt-in pre-commit check: ok\n'
 
 # Former managed harnesses and local skills must survive an apply untouched.
 set -- .claude/CLAUDE.md .codex/AGENTS.md .codex/hooks.json \

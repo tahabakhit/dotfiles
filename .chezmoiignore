@@ -11,6 +11,6 @@ tests/
 agents/
 scripts/
 systems/
-{{- if not (stat (joinPath .chezmoi.destDir ".pi" "agent")) }}
-.pi/
+{{- if not (get . "gitSigningKey") }}
+.config/git/allowed_signers
 {{- end }}

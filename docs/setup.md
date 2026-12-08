@@ -9,16 +9,19 @@
    ```sh
    mkdir -p "$HOME/.local/share"
    git clone https://github.com/tahabakhit/dotfiles.git "$HOME/.local/share/dotfiles"
-   chezmoi edit-config
+   chezmoi init --source "$HOME/.local/share/dotfiles"
    ```
 
-   In the editor, set the top-level `sourceDir` to the absolute clone path,
-   before any TOML tables. Run `chezmoi source-path` and confirm it points to
-   the clone's root before using plain chezmoi commands.
+   `chezmoi init` asks the [machine questions](configuration.md#machine-answers)
+   (Git identity, optional 1Password signing key, extra GitHub hosts) and
+   writes the answers and `sourceDir` to the local chezmoi configuration. For
+   signing, install and sign in to the 1Password CLI first. Run
+   `chezmoi source-path` and confirm it points to the clone's root before
+   using plain chezmoi commands.
 
    Cloning over HTTPS does not require a GitHub account. Before applying
-   `~/.gitconfig`, move your identity and any credential helper into the
-   [local Git include](configuration.md#machine-local-files).
+   `~/.gitconfig`, move other Git settings you want to keep into the
+   [local Git include](configuration.md#machine-local-files-and-drop-ins).
 3. Preview the files and the default [OS package hook](software.md#install-the-tools).
    Check the [first-apply migration steps](#preserve-existing-configuration)
    if you already have configuration at any of the managed paths.
@@ -36,7 +39,7 @@
    install [Pi Terminal UI](../agents/docs/how-to/pi-profiles.md#install-the-packages)
    when Pi is initialized.
    Launch Zsh to try it. If desired, change the account login shell using the
-   OS account tools. The [machine-local files](configuration.md#machine-local-files)
+   OS account tools. The [machine-local files](configuration.md#machine-local-files-and-drop-ins)
    section covers signing, credential helpers and shell overrides.
 
 For a file-only apply, add `--exclude=scripts` to both commands. To keep
@@ -55,7 +58,7 @@ replace before running apply.
   settings before adopting the supplied `~/.gitconfig`.
 - Inspect existing Pi instructions under `~/.pi/agent/` that the preview would replace.
 - Keep local variants of other files in the documented
-  [machine-local overrides](configuration.md#machine-local-files) where available.
+  [machine-local overrides](configuration.md#machine-local-files-and-drop-ins) where available.
 
 For an unattended apply after preview, use `--less-interactive` with
 `--error-on-conflict`. Chezmoi stops at pre-existing targets that differ,
@@ -64,8 +67,8 @@ earlier targets and run the package hook by then.
 
 ## Pi instructions
 
-After Pi initializes its home, Dotfiles renders Pi's instructions from its
-own checkout. Edit `agents/shared/instructions.md` to change the working
+Dotfiles renders Pi's global instructions on every machine from its own
+checkout, whether or not Pi is installed yet. Edit `agents/shared/instructions.md` to change the working
 conventions.
 
 ```sh
@@ -115,7 +118,7 @@ Dotfiles does not install or remove skills. See the
 
    The first status column compares the destination against the last recorded
    write. Review local edits and move retained settings into the
-   [machine-local overrides](configuration.md#machine-local-files).
+   [machine-local overrides](configuration.md#machine-local-files-and-drop-ins).
 
    Record existing Pi package sources with `pi list`. Save the three provider
    symlinks with the affected targets and keep their original checkout.

@@ -58,6 +58,26 @@ direnv hook zsh'
     esac
 done
 
+# Drop-ins load in name order before the matching local file; conf.d only interactively.
+mkdir -p "$tmp/home/.config/zsh/env.d" "$tmp/home/.config/zsh/conf.d"
+printf 'DROPIN_ORDER+=(env-b)\n' > "$tmp/home/.config/zsh/env.d/20-b.zsh"
+printf 'DROPIN_ORDER+=(env-a)\n' > "$tmp/home/.config/zsh/env.d/10-a.zsh"
+printf 'DROPIN_ORDER+=(rc)\n' > "$tmp/home/.config/zsh/conf.d/10-rc.zsh"
+printf 'DROPIN_ORDER+=(local)\n' > "$tmp/home/.zshenv.local"
+for mode in -c -ic; do
+    # shellcheck disable=SC2016
+    env -i HOME="$tmp/home" ZDOTDIR="$tmp/home" PATH="$tmp/bin" TERM=xterm \
+        XDG_STATE_HOME="$tmp/state" TEST_LOG="$tmp/log" DOTFILES_HOMEBREW="$tmp/brew" \
+        "$zsh_bin" -d "$mode" '
+            if [[ -o interactive ]]; then
+                [[ "${DROPIN_ORDER[*]}" == "env-a env-b local rc" ]] || exit 1
+            else
+                [[ "${DROPIN_ORDER[*]}" == "env-a env-b local" ]] || exit 1
+            fi
+        '
+done
+rm -r "$tmp/home/.config/zsh"
+
 # Simulate macOS path_helper putting system paths first after .zshenv.
 cat > "$tmp/home/.zshenv.local" << 'LOCAL'
 (( ++local_hook_calls ))
