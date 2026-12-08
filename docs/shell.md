@@ -28,7 +28,10 @@ become dashes. The account is the current user.
 
 Linux needs an active Secret Service session with an unlocked collection.
 Export machine-specific variables in `~/.zshenv.local` or `~/.zshrc.local`
-as appropriate. See [local overrides](configuration.md#machine-local-files).
+as appropriate. Other repositories and tools can add their own files to
+`~/.config/zsh/env.d/` (every Zsh) or `~/.config/zsh/conf.d/` (interactive);
+they are sourced in name order before the matching local file. See
+[local overrides](configuration.md#machine-local-files-and-drop-ins).
 
 ## Changing it
 

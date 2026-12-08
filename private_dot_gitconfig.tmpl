@@ -1,0 +1,78 @@
+{{- $name := get . "gitName" | default "" -}}
+{{- $email := get . "gitEmail" | default "" -}}
+{{- $key := get . "gitSigningKey" | default "" -}}
+{{- $gh := lookPath "gh" | default "gh" -}}
+{{- $hosts := concat (list "github.com" "gist.github.com") ((get . "gitHubHosts" | default "") | splitList " " | compact) | uniq -}}
+# Managed by chezmoi. Machine answers come from `chezmoi init`; anything else
+# a machine or tool needs goes in ~/.config/git/local.gitconfig (included last).
+{{- if or $name $email $key }}
+[user]
+{{- if $name }}
+	name = {{ $name }}
+{{- end }}
+{{- if $email }}
+	email = {{ $email }}
+{{- end }}
+{{- if $key }}
+	signingkey = {{ $key }}
+[gpg]
+	format = ssh
+[gpg "ssh"]
+{{- if eq .chezmoi.os "darwin" }}
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+{{- else }}
+	program = /opt/1Password/op-ssh-sign
+{{- end }}
+	allowedSignersFile = ~/.config/git/allowed_signers
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+{{- end }}
+{{- end }}
+{{- range $hosts }}
+[credential "https://{{ . }}"]
+	helper =
+	helper = !{{ $gh }} auth git-credential
+{{- end }}
+[hook "repo-checks"]
+	event = pre-commit
+	command = "f=~/.config/git/pre-commit-checks; [ ! -x \"$f\" ] || exec \"$f\""
+[init]
+	defaultBranch = main
+[core]
+	whitespace = space-before-tab,trailing-space
+	autocrlf = input
+[pull]
+	ff = only
+[fetch]
+	prune = true
+[push]
+	default = simple
+	autoSetupRemote = true
+[diff]
+	algorithm = histogram
+	renames = copies
+	colorMoved = default
+[rebase]
+	autoSquash = true
+[help]
+	autocorrect = prompt
+[alias]
+	s = status --short --branch
+	d = diff
+	b = branch
+	co = checkout
+	cob = checkout -b
+	l = log --oneline --decorate --graph --date=relative --pretty=format:'%C(red)%h%Creset %C(yellow)%ae %Cgreen%cd%Creset %s'
+	undo = reset --soft HEAD~
+	unstage = restore --staged .
+	amend = commit --amend --no-edit
+	recent = for-each-ref --count=10 --sort=-committerdate refs/heads/ --format='%(refname:short)'
+	head = "!git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'"
+	cod = "!git checkout \"$(git head)\""
+	up = "!git fetch --prune origin && git rebase \"origin/${1:-$(git head)}\" #"
+	rb = "!git rebase --interactive \"${1:-$(git head)}\" #"
+	aliases = config --get-regexp '^alias\\.'
+[include]
+	path = ~/.config/git/local.gitconfig

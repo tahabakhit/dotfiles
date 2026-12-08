@@ -117,5 +117,9 @@ _dotfiles_source_plugin zsh-autosuggestions
 _dotfiles_source_plugin zsh-syntax-highlighting
 unfunction _dotfiles_source_plugin
 
-# Machine-local additions (work functions, secrets to export); never managed.
+# Drop-ins from other repos or tools, then machine-local additions; never managed.
+for _dotfiles_dropin in "${XDG_CONFIG_HOME:-$HOME/.config}"/zsh/conf.d/*.zsh(N); do
+    source "$_dotfiles_dropin"
+done
+unset _dotfiles_dropin
 [[ ! -r $HOME/.zshrc.local ]] || source "$HOME/.zshrc.local"

@@ -1,0 +1,28 @@
+{{- /*
+Machine answers, asked once by `chezmoi init` and kept in this machine's
+chezmoi.toml. Rerun `chezmoi init` after this template changes; earlier
+answers and settings are kept. Leave an answer empty to skip that feature.
+The signing key is read from 1Password only when gitSigningKey is empty;
+delete gitSigningKey from chezmoi.toml to read it again.
+*/ -}}
+{{- $name := promptStringOnce . "gitName" "Git name" "" -}}
+{{- $email := promptStringOnce . "gitEmail" "Git email" "" -}}
+{{- $signingRef := promptStringOnce . "gitSigningKeyRef" "1Password signing key reference" "" -}}
+{{- $signingKey := get . "gitSigningKey" | default "" -}}
+{{- if and $signingRef (not $signingKey) -}}
+{{-   if not (lookPath "op") -}}
+{{-     fail "gitSigningKeyRef is set but the 1Password CLI (op) is not on PATH. Install and sign in to op, or clear the answer, then rerun chezmoi init." -}}
+{{-   end -}}
+{{-   $signingKey = output "op" "read" $signingRef | trim -}}
+{{- end -}}
+{{- $ghHosts := promptStringOnce . "gitHubHosts" "Extra GitHub hosts" "" -}}
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+
+[data]
+gitName = {{ $name | quote }}
+gitEmail = {{ $email | quote }}
+gitSigningKeyRef = {{ $signingRef | quote }}
+gitSigningKey = {{ $signingKey | quote }}
+gitHubHosts = {{ $ghHosts | quote }}
+softwareSetup = {{ dig "softwareSetup" true . }}
+piTerminalUI = {{ dig "piTerminalUI" true . }}

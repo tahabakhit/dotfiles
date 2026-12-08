@@ -4,8 +4,8 @@ linemode = "size"
 
 [opener]
 edit = [{ run = 'nvim %s', block = true, for = "unix", desc = "Neovim" }]
-{{ if (get . "yaziGitStatus") -}}
 
+# Git status column from the vendored git.yazi plugin (see plugins/PROVENANCE.md).
 [[plugin.prepend_fetchers]]
 url = "*"
 run = "git"
@@ -15,4 +15,3 @@ group = "git"
 url = "*/"
 run = "git"
 group = "git"
-{{ end -}}
