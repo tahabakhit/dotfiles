@@ -1,0 +1,6 @@
+fd-find
+gh
+libsecret
+python3-llm
+ShellCheck
+yq

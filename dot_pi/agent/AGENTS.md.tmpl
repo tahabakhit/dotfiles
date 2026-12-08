@@ -1,0 +1,12 @@
+<!-- Managed by chezmoi. Edit the shared or Pi instructions in Dotfiles. -->
+
+{{ include "agents/shared/instructions.md" | trim }}
+
+{{ include "agents/interactive/pi/config/profile/AGENTS.md" | trim }}
+{{- range $name := list "instructions.local.md" "AGENTS.local.md" -}}
+  {{- $local := joinPath $.chezmoi.destDir ".agents" $name -}}
+  {{- if stat $local }}
+
+{{ include $local | trim }}
+  {{- end }}
+{{- end }}

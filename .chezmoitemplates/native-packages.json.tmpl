@@ -1,0 +1,20 @@
+{{- $manager := "" -}}
+{{- $manifest := "" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+    {{- $manager = "brew" -}}
+    {{- $manifest = "packages/Brewfile" -}}
+{{- else if eq .chezmoi.os "linux" -}}
+    {{- $release := get .chezmoi "osRelease" | default dict -}}
+    {{- $families := splitList " " (printf "%s %s" (get $release "id") (get $release "idLike")) -}}
+    {{- if and (has "arch" $families) (lookPath "pacman") -}}
+        {{- $manager = "pacman" -}}
+        {{- $manifest = "packages/linux-arch.txt" -}}
+    {{- else if and (or (has "debian" $families) (has "ubuntu" $families)) (lookPath "apt-get") -}}
+        {{- $manager = "apt-get" -}}
+        {{- $manifest = "packages/linux-apt.txt" -}}
+    {{- else if and (or (has "fedora" $families) (has "rhel" $families)) (lookPath "dnf") (not (stat "/run/ostree-booted")) -}}
+        {{- $manager = "dnf" -}}
+        {{- $manifest = "packages/linux-dnf.txt" -}}
+    {{- end -}}
+{{- end -}}
+{{- dict "manager" $manager "manifest" $manifest | toJson -}}

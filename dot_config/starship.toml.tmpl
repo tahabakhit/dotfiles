@@ -1,0 +1,54 @@
+# Minimal two-line Catppuccin Mocha prompt, inspired by Starship's official preset.
+add_newline = true
+palette = '{{ .palette.name }}'
+format = '$username$hostname$directory$git_branch$git_status$python$nodejs$rust$golang$cmd_duration$line_break$character'
+right_format = ''
+
+[directory]
+style = 'bold lavender'
+truncation_length = 3
+truncate_to_repo = true
+read_only = ' '
+
+[git_branch]
+symbol = ' '
+style = 'mauve'
+format = 'on [$symbol$branch]($style) '
+
+[git_status]
+style = 'peach'
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold mauve)'
+
+[cmd_duration]
+min_time = 2000
+format = '[took $duration](overlay1) '
+
+[username]
+show_always = false
+style_user = 'yellow'
+
+[hostname]
+ssh_only = true
+style = 'yellow'
+
+[python]
+symbol = ' '
+style = 'yellow'
+[nodejs]
+symbol = ' '
+style = 'green'
+[rust]
+symbol = ' '
+style = 'peach'
+[golang]
+symbol = ' '
+style = 'sapphire'
+
+[palettes.{{ .palette.name }}]
+{{ range $name, $color := .palette.colors -}}
+{{ $name }} = '{{ $color }}'
+{{ end -}}

@@ -1,0 +1,50 @@
+# Shared Catppuccin Mocha; no external flavor or generated theme writer.
+{{- $c := .palette.colors }}
+[app]
+overall = { fg = "{{ $c.text }}", bg = "{{ $c.base }}" }
+
+[mgr]
+cwd = { fg = "{{ $c.blue }}" }
+find_keyword = { fg = "{{ $c.yellow }}", bold = true }
+find_position = { fg = "{{ $c.mauve }}", bg = "reset", bold = true }
+marker_copied = { fg = "{{ $c.green }}", bg = "{{ $c.green }}" }
+marker_cut = { fg = "{{ $c.red }}", bg = "{{ $c.red }}" }
+marker_marked = { fg = "{{ $c.teal }}", bg = "{{ $c.teal }}" }
+marker_selected = { fg = "{{ $c.yellow }}", bg = "{{ $c.yellow }}" }
+border_style = { fg = "{{ $c.blue }}" }
+
+[tabs]
+active = { fg = "{{ $c.base }}", bg = "{{ $c.blue }}", bold = true }
+inactive = { fg = "{{ $c.subtext1 }}", bg = "{{ $c.surface0 }}" }
+
+[mode]
+normal_main = { fg = "{{ $c.base }}", bg = "{{ $c.blue }}", bold = true }
+normal_alt = { fg = "{{ $c.blue }}", bg = "{{ $c.surface0 }}" }
+select_main = { fg = "{{ $c.base }}", bg = "{{ $c.mauve }}", bold = true }
+select_alt = { fg = "{{ $c.mauve }}", bg = "{{ $c.surface0 }}" }
+unset_main = { fg = "{{ $c.base }}", bg = "{{ $c.red }}", bold = true }
+unset_alt = { fg = "{{ $c.red }}", bg = "{{ $c.surface0 }}" }
+
+[indicator]
+parent = { fg = "{{ $c.text }}", bg = "{{ $c.surface1 }}" }
+current = { fg = "{{ $c.text }}", bg = "{{ $c.surface1 }}" }
+preview = { underline = true }
+
+[status]
+overall = { fg = "{{ $c.text }}", bg = "{{ $c.mantle }}" }
+perm_type = { fg = "{{ $c.blue }}" }
+perm_read = { fg = "{{ $c.yellow }}" }
+perm_write = { fg = "{{ $c.red }}" }
+perm_exec = { fg = "{{ $c.green }}" }
+perm_sep = { fg = "{{ $c.surface2 }}" }
+
+[git]
+unknown = { fg = "{{ $c.overlay0 }}" }
+ignored = { fg = "{{ $c.overlay0 }}" }
+untracked = { fg = "{{ $c.mauve }}" }
+unstaged = { fg = "{{ $c.yellow }}" }
+staged = { fg = "{{ $c.green }}" }
+added = { fg = "{{ $c.green }}" }
+deleted = { fg = "{{ $c.red }}" }
+updated = { fg = "{{ $c.blue }}" }
+clean = { fg = "{{ $c.green }}" }

@@ -1,0 +1,25 @@
+# Keep built-in credential detectors; add repository-specific privacy checks.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "dotfiles-tailnet"
+description = "Tailscale DNS name"
+regex = '''(?i)\b[a-z0-9][a-z0-9.-]*\.ts\.net\b'''
+keywords = [".ts.net"]
+
+[[rules]]
+id = "dotfiles-private-endpoint"
+description = "Private IP address or local network URL"
+regex = '''(?i)(?:\b(?:10\.[0-9]{1,3}|192\.168|172\.(?:1[6-9]|2[0-9]|3[01])|100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7]))\.[0-9]{1,3}\.[0-9]{1,3}\b|https?://[a-z0-9][a-z0-9.-]*\.(?:local|internal|lan)\b)'''
+
+[[rules]]
+id = "dotfiles-internal-repository"
+description = "Reference to a private repository"
+regex = '''(?i)\bgithub\.com[/:]tahabakhit/(?:dari|homelab|open-tv-diagnostics|pi-extensions)(?:[./#?\s\x60"'<>)]|$)'''
+keywords = ["github.com"]
+
+[[rules]]
+id = "dotfiles-personal-path"
+description = "Absolute home path containing a concrete username"
+regex = '''(?:^|[\s=:"'\x60(])/(?:Users|home)/[a-z_][a-z0-9_.-]*(?:[/\s"'()\x60]|$)'''

@@ -1,0 +1,12 @@
+{{- $terminal := dig "piTerminalUI" true . -}}
+{{- if and $terminal (eq .chezmoi.destDir .chezmoi.homeDir) (not (env "PI_CODING_AGENT_DIR")) (lookPath "pi") (stat (joinPath .chezmoi.destDir ".pi" "agent" "settings.json")) -}}
+#!/bin/sh
+set -eu
+cd "$HOME"
+registrations=$(pi list)
+# Leave existing terminal UI packages and their settings alone. Migrate manually.
+if printf '%s\n' "$registrations" | grep -Eq '(^|[/[:space:]:])pi-(terminal-ui|terminal|statusline|tui)(@[^[:space:]]+)?/?[[:space:]]*$'; then
+    exit 0
+fi
+pi install npm:@tahabakhit/pi-terminal-ui
+{{ end -}}

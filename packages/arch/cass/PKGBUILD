@@ -1,0 +1,20 @@
+pkgname=cass
+pkgver=0.11.0
+pkgrel=1
+pkgdesc='Search local coding-agent sessions'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Dicklesworthstone/coding_agent_session_search'
+license=('LicenseRef-MIT-with-OpenAI-Anthropic-Rider')
+depends=('glibc' 'gcc-libs')
+options=('!strip' '!debug')
+source=("cass-${pkgver}-LICENSE::https://raw.githubusercontent.com/Dicklesworthstone/coding_agent_session_search/v${pkgver}/LICENSE")
+sha256sums=('32a82e0a5754e72e51fae44b65a936c831c07376f21c90f5fb9e76897fcc3509')
+source_x86_64=("cass-${pkgver}-amd64.tar.gz::${url}/releases/download/v${pkgver}/cass-linux-amd64.tar.gz")
+sha256sums_x86_64=('d7b3804847c0b39dd3831e82e4a40d85549147147196810805638f211c5c9812')
+source_aarch64=("cass-${pkgver}-arm64.tar.gz::${url}/releases/download/v${pkgver}/cass-linux-arm64.tar.gz")
+sha256sums_aarch64=('9ed27b62007d25b1f67feba4208e99dcb53f478d8c13264f7d12aa244472904b')
+
+package() {
+    install -Dm755 "$srcdir/cass" "$pkgdir/usr/bin/cass"
+    install -Dm644 "$srcdir/cass-${pkgver}-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

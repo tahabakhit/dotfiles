@@ -1,0 +1,12 @@
+{
+  "providers": {
+    "openai": ["CODEX.md"],
+    "openai-codex": ["CODEX.md"],
+    "anthropic": ["CLAUDE.md"],
+    "claude-code": ["CLAUDE.md"]
+  },
+  "models": {
+    "gpt-6*": ["CODEX.md"],
+    "claude-*": ["CLAUDE.md"]
+  }
+}

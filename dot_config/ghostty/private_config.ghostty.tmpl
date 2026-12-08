@@ -1,0 +1,37 @@
+# Colors are rendered from .chezmoidata/palette.json.
+{{- $c := .palette.colors }}
+background = {{ $c.base }}
+foreground = {{ $c.text }}
+selection-background = {{ $c.rosewater }}
+selection-foreground = {{ $c.base }}
+cursor-color = {{ $c.rosewater }}
+cursor-text = {{ $c.base }}
+{{ range $i, $name := .palette.ansi -}}
+palette = {{ $i }}={{ index $.palette.colors $name }}
+{{ end -}}
+font-family = JetBrainsMono Nerd Font Mono
+font-size = 13
+
+# Small, balanced padding; the terminal grid follows the window automatically.
+window-padding-x = 10
+window-padding-y = 8
+window-padding-balance = true
+window-width = 110
+window-height = 32
+resize-overlay = after-first
+
+# Detect the account shell (Zsh by default); generous (50 MB) scrollback buffer.
+shell-integration = detect
+# Install terminfo over SSH; fall back to xterm-256color if unavailable.
+shell-integration-features = cursor,no-sudo,title,ssh-env,ssh-terminfo,path
+scrollback-limit = 50000000
+copy-on-select = false
+confirm-close-surface = true
+
+# Additive macOS-style clipboard shortcuts; preserve terminal Ctrl controls.
+# Deliberately consumed even without a selection (never sends Ctrl+C).
+keybind = super+c=copy_to_clipboard:mixed
+keybind = super+v=paste_from_clipboard
+
+config-file = ?config.local.ghostty
+

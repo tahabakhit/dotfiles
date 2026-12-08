@@ -1,0 +1,8 @@
+# Requested tool  Package to build  Reviewed AUR commit
+python-llm python-click-default-group 2b3f6b3b813a9400adc36f1664f65cecdd5c4c4b
+python-llm python-condense-json 3338d465eda89d918846d471bb3847b242055435
+python-llm python-sqlite-fts4 5d1cb7398ac1b34b58922afb6c678246c7577e64
+python-llm sqlite-utils 8fdfb02444f754c3be499bd06b9b972c564f5d19
+python-llm python-llm 45ad2494efbe3fbe7ae240924260c8a9155d4ac3
+promptfoo promptfoo 69c0b220b8b9ed8c396dbd5787faa74b698b728d
+repomix repomix 5ec5f10b61233d4c3b298ccfc251ce195354aa8e

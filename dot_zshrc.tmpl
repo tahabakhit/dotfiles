@@ -1,0 +1,121 @@
+# Interactive Zsh preferences. Do not source distro desktop/session scripts here.
+[[ -o interactive ]] || return
+
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+HISTSIZE=10000
+SAVEHIST=10000
+# Create history storage only for interactive shells, not agent subprocesses.
+if (( $+commands[mkdir] )); then
+    (umask 077; command mkdir -p -- "${HISTFILE:h}")
+fi
+setopt APPEND_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE INTERACTIVE_COMMENTS
+bindkey -e
+
+# Package-owned completions must be discoverable before compinit. No downloads
+# or brew subprocesses during startup; only existing trusted package locations.
+typeset -U fpath
+for _dotfiles_completion_dir in /opt/homebrew/share/zsh/site-functions \
+    /opt/homebrew/share/zsh-completions /usr/local/share/zsh/site-functions \
+    /usr/share/zsh/site-functions; do
+    [[ ! -d $_dotfiles_completion_dir ]] || fpath=("$_dotfiles_completion_dir" $fpath)
+done
+unset _dotfiles_completion_dir
+autoload -Uz compinit
+compinit -D
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' group-name ''
+# Keep completion colors tied to the same palette as Ghostty and Starship.
+_dotfiles_blue='{{ trimPrefix "#" .palette.colors.blue }}'
+zstyle ':completion:*' list-colors "di=38;2;$((16#${_dotfiles_blue[1,2]}));$((16#${_dotfiles_blue[3,4]}));$((16#${_dotfiles_blue[5,6]}))"
+unset _dotfiles_blue
+
+if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+fi
+if (( $+commands[zoxide] )); then
+    eval "$(zoxide init zsh)"
+fi
+if (( $+commands[direnv] )); then
+    # Hook only: project approval remains an explicit direnv allow.
+    eval "$(direnv hook zsh)"
+fi
+if (( $+commands[yazi] )); then
+    y() {
+        local tmp cwd result=0
+        tmp=$(umask 077; command mktemp -d "${TMPDIR:-/tmp}/yazi-cwd.XXXXXXXX") || return
+        {
+            if command yazi --cwd-file="$tmp/cwd" "$@"; then
+                if [[ -f $tmp/cwd && ! -L $tmp/cwd ]]; then
+                    IFS= read -r -d '' cwd < "$tmp/cwd" || true
+                    if [[ $cwd = /* && -d $cwd && $cwd != "$PWD" ]]; then
+                        builtin cd -- "$cwd" || result=$?
+                    fi
+                fi
+            else
+                result=$?
+            fi
+        } always {
+            command rm -rf -- "$tmp"
+        }
+        return $result
+    }
+fi
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias g=git
+alias path='print -l -- $path'
+alias sizeof='du -sh'
+alias rgs="rg --hidden --glob '!.git' --smart-case --fixed-strings --line-number"
+alias rgf="rg --files-with-matches --hidden --glob '!.git' --smart-case --fixed-strings"
+# Listening TCP ports; lsof ships with macOS, ss with every Linux base system.
+ports() {
+    if (( $+commands[lsof] )); then
+        command lsof -nP -iTCP -sTCP:LISTEN "$@"
+    else
+        command ss -ltnp "$@"
+    fi
+}
+
+# Source the first installed package copy, never a network/bootstrap installer.
+_dotfiles_source_plugin() {
+    local name=$1 root
+    for root in /opt/homebrew/share /usr/local/share /usr/share/zsh/plugins /usr/share; do
+        if [[ -r "$root/$name/$name.zsh" ]]; then
+            source "$root/$name/$name.zsh"
+            return
+        fi
+    done
+    return 0
+}
+
+# fzf >=0.48 embeds integration; older distro versions provide shell scripts.
+# Widget setup needs a real terminal; fzf's option restore otherwise warns about
+# ZLE in non-TTY interactive checks such as zsh -lic true.
+if (( $+commands[fzf] )) && [[ -o zle && -t 0 && -t 1 ]]; then
+    if _dotfiles_fzf_init=$(fzf --zsh 2>/dev/null); then
+        eval "$_dotfiles_fzf_init"
+    else
+        for _dotfiles_fzf_root in /opt/homebrew/opt/fzf/shell /usr/share/fzf \
+            /usr/share/fzf/shell /usr/share/doc/fzf/examples; do
+            if [[ -r "$_dotfiles_fzf_root/key-bindings.zsh" ]]; then
+                source "$_dotfiles_fzf_root/key-bindings.zsh"
+                [[ ! -r "$_dotfiles_fzf_root/completion.zsh" ]] || source "$_dotfiles_fzf_root/completion.zsh"
+                break
+            fi
+        done
+    fi
+fi
+unset _dotfiles_fzf_init _dotfiles_fzf_root
+
+# History-only suggestions avoid running completion commands while typing.
+ZSH_AUTOSUGGEST_STRATEGY=(history)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg={{ .palette.colors.overlay1 }}'
+_dotfiles_source_plugin zsh-autosuggestions
+# Upstream requires syntax highlighting after other widgets/integrations.
+_dotfiles_source_plugin zsh-syntax-highlighting
+unfunction _dotfiles_source_plugin
+
+# Machine-local additions (work functions, secrets to export); never managed.
+[[ ! -r $HOME/.zshrc.local ]] || source "$HOME/.zshrc.local"

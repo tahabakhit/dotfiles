@@ -1,0 +1,7 @@
+# Login environment is shared with noninteractive shells through .zshenv.
+# Keep terminal and desktop startup outside shell configuration.
+# Restore the PATH order from .zshenv and keep entries added by macOS path_helper.
+if (( ${+_dotfiles_login_path} )); then
+    path=("${_dotfiles_login_path[@]}" "${path[@]}")
+    unset _dotfiles_login_path
+fi

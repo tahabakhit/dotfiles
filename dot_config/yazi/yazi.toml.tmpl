@@ -1,0 +1,18 @@
+[mgr]
+show_hidden = true
+linemode = "size"
+
+[opener]
+edit = [{ run = 'nvim %s', block = true, for = "unix", desc = "Neovim" }]
+{{ if (get . "yaziGitStatus") -}}
+
+[[plugin.prepend_fetchers]]
+url = "*"
+run = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url = "*/"
+run = "git"
+group = "git"
+{{ end -}}

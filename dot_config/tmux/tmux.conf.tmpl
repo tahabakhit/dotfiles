@@ -1,0 +1,55 @@
+# Colors are rendered from .chezmoidata/palette.json.
+# Layout uses a tab bar on top, framed panes with a title strip,
+# lavender accent, yellow for "needs you" (activity), red for bells.
+{{- $c := .palette.colors }}
+set -g default-terminal "tmux-256color"
+set -as terminal-features ",*:RGB"
+set -g mouse on
+set -g history-limit 50000
+set -g base-index 1
+setw -g pane-base-index 1
+set -g renumber-windows on
+set -sg escape-time 10
+set -g focus-events on
+set -g monitor-activity on
+set -g visual-activity off
+
+# Tab bar (top): session pill, window tabs, quiet clock.
+set -g status-position top
+set -g status-justify left
+set -g status-style "bg={{ $c.mantle }},fg={{ $c.overlay1 }}"
+set -g status-left-length 40
+set -g status-right-length 60
+set -g status-left "#[bg={{ $c.lavender }},fg={{ $c.crust }},bold] #S #[bg={{ $c.mantle }},fg={{ $c.mantle }}] "
+set -g status-right "#[fg={{ $c.overlay0 }}]#{?client_prefix,#[fg={{ $c.yellow }}#,bold]PREFIX ,}#[fg={{ $c.overlay1 }}]#h  #[fg={{ $c.subtext0 }}]%H:%M "
+setw -g window-status-separator ""
+setw -g window-status-format "#[fg={{ $c.surface2 }}] #I #[fg={{ $c.overlay1 }}]#W "
+setw -g window-status-current-format "#[bg={{ $c.surface0 }},fg={{ $c.lavender }},bold] #I #[fg={{ $c.text }}]#W "
+setw -g window-status-activity-style "fg={{ $c.yellow }}"
+setw -g window-status-bell-style "fg={{ $c.red }},bold"
+
+# Panes: framed, with a title strip on top of each (index, program, folder).
+set -g pane-border-lines single
+set -g pane-border-status top
+set -g pane-border-style "fg={{ $c.surface1 }}"
+set -g pane-active-border-style "fg={{ $c.lavender }}"
+set -g pane-border-format "#{?pane_active,#[fg={{ $c.lavender }}#,bold],#[fg={{ $c.overlay0 }}]} #{pane_index} #[fg={{ $c.subtext0 }}]#{pane_current_command}#[fg={{ $c.overlay0 }}] #{b:pane_current_path} "
+
+# Messages, menus, copy mode, pane selector.
+set -g message-style "bg={{ $c.surface0 }},fg={{ $c.text }}"
+set -g message-command-style "bg={{ $c.surface0 }},fg={{ $c.lavender }}"
+set -g mode-style "bg={{ $c.surface1 }},fg={{ $c.text }}"
+set -g popup-style "bg={{ $c.base }},fg={{ $c.text }}"
+set -g popup-border-style "fg={{ $c.lavender }}"
+set -g menu-style "bg={{ $c.base }},fg={{ $c.text }}"
+set -g menu-selected-style "bg={{ $c.surface1 }},fg={{ $c.lavender }},bold"
+set -g menu-border-style "fg={{ $c.surface2 }}"
+set -g display-panes-colour "{{ $c.overlay1 }}"
+set -g display-panes-active-colour "{{ $c.lavender }}"
+set -g clock-mode-colour "{{ $c.lavender }}"
+
+# Keys: splits keep the folder; reload with one key.
+bind | split-window -h -c "#{pane_current_path}"
+bind - split-window -v -c "#{pane_current_path}"
+bind r source-file ~/.config/tmux/tmux.conf \; display-message "tmux config reloaded"
+set -g set-clipboard on

@@ -1,0 +1,81 @@
+name: Source verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Provision Linux test tools
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y acl attr zsh jq
+          tools="$RUNNER_TEMP/source-tools"
+          mkdir -p "$tools/bin"
+          fetch() {
+            local url=$1 sha=$2 target=$3
+            curl --fail --silent --show-error --location --proto '=https' "$url" -o "$target"
+            printf '%s  %s\n' "$sha" "$target" | sha256sum --check --strict
+          }
+          fetch https://github.com/twpayne/chezmoi/releases/download/v2.74.0/chezmoi_2.74.0_linux_amd64.tar.gz \
+            1b98a567f726f41540414aea4caf912699d53e248b29ccf8369cf553657b2374 "$tools/chezmoi.tar.gz"
+          tar -xzf "$tools/chezmoi.tar.gz" -C "$tools/bin" chezmoi
+          fetch https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 \
+            0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7 "$tools/restic.bz2"
+          bzip2 -dc "$tools/restic.bz2" > "$tools/bin/restic"
+          chmod +x "$tools/bin/restic"
+          printf '%s\n' "$tools/bin" >> "$GITHUB_PATH"
+      - name: Provision macOS test tools
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: brew install chezmoi jq restic zsh
+      - name: Verify source only
+        run: sh tests/verify.sh
+      - name: Verify workstation recovery
+        run: bash scripts/test-home-recovery.sh
+  privacy:
+    if: github.event_name != 'push' || !github.event.deleted
+    name: Privacy checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Provision Gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/privacy-tools"
+          mkdir -p "$tools/bin"
+          curl --fail --silent --show-error --location --proto '=https' \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            -o "$tools/gitleaks.tar.gz"
+          printf '%s  %s\n' \
+            551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$tools/gitleaks.tar.gz" \
+            | sha256sum --check --strict
+          tar -xzf "$tools/gitleaks.tar.gz" -C "$tools/bin" gitleaks
+          printf '%s\n' "$tools/bin" >> "$GITHUB_PATH"
+      - name: Verify privacy checks
+        run: sh tests/privacy.sh
+      - name: Scan snapshot and commits
+        run: sh scripts/check-privacy.sh "$GITHUB_EVENT_NAME" "$GITHUB_EVENT_PATH"

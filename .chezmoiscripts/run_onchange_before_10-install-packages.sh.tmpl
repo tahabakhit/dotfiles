@@ -1,0 +1,254 @@
+{{- $install := true -}}
+{{- if hasKey . "softwareSetup" -}}
+    {{- $install = .softwareSetup -}}
+{{- end -}}
+{{- $platform := includeTemplate "native-packages.json.tmpl" . | fromJson -}}
+{{- $manager := $platform.manager -}}
+{{- $manifest := $platform.manifest -}}
+{{- if and $install (eq .chezmoi.destDir .chezmoi.homeDir) $manager -}}
+#!/bin/sh
+set -eu
+
+{{ if eq .chezmoi.os "darwin" -}}
+if ! command -v brew > /dev/null 2>&1; then
+    printf '%s\n' 'Homebrew is needed to install the dotfiles packages. Install Homebrew and put brew on PATH, then retry.' >&2
+    exit 1
+fi
+
+brew bundle install --no-upgrade --file=- << 'DOTFILES_BREWFILE'
+{{ includeTemplate "Brewfile.tmpl" . -}}
+DOTFILES_BREWFILE
+{{ if ne .chezmoi.arch "arm64" }}
+if ! command -v cass > /dev/null 2>&1; then
+    printf '%s\n' 'No Homebrew cass package is available for Intel macOS.' >&2
+fi
+{{ end -}}
+{{ else -}}
+{{- $common := include "packages/linux.txt" -}}
+{{- $packages := printf "%s\n%s" ($common | trim) (include $manifest | trim) -}}
+{{- if not (regexMatch `^[A-Za-z0-9][A-Za-z0-9+._-]*(\n[A-Za-z0-9][A-Za-z0-9+._-]*)*$` $packages) -}}
+    {{- fail "Linux package manifests must contain one package name per line" -}}
+{{- end -}}
+export LC_ALL=C
+rex_target=rex
+
+has_package() {
+    printf '%s\n' "$1" | grep -Fx -- "$2" > /dev/null
+}
+
+run_native() {
+    if [ "$(id -u)" -ne 0 ]; then
+        set -- sudo "$@"
+    fi
+    "$@"
+}
+
+set -- {{ replace "\n" " " $packages }}
+{{ if eq $manager "pacman" -}}
+if pending=$(pacman -T -- "$@"); then
+    exit 0
+else
+    status=$?
+    [ "$status" -eq 127 ] && [ -n "$pending" ] || exit "$status"
+fi
+catalog=$(pacman -Sl)
+available=$(printf '%s\n' "$catalog" | awk '$2 != "rex" || $1 == "rex" {print $2}')
+rex_target=rex/rex
+set -- pacman -S --needed
+{{ else -}}
+{{ if eq $manager "apt-get" -}}
+inventory=$(dpkg-query -W -f='${db:Status-Status} ${Package}\n')
+installed=$(printf '%s\n' "$inventory" | awk '$1 == "installed" {print $2}')
+if has_package "$installed" rex; then
+    # The Superlogical package ships the login server unit alongside the CLI.
+    rex_files=$(dpkg-query -L rex)
+    if ! printf '%s\n' "$rex_files" | grep -Eq '/systemd/system/rex-login-server\.service$'; then
+        printf '%s\n' 'An unrelated or unrecognized APT package named rex is installed. Keeping it and skipping Superlogical Rex.' >&2
+    fi
+fi
+{{ else -}}
+installed=$(rpm -qa --queryformat '%{NAME}\n')
+{{ end -}}
+pending=$(
+    for package do
+        if ! has_package "$installed" "$package"; then
+            printf '%s\n' "$package"
+        fi
+    done
+)
+[ -n "$pending" ] || exit 0
+
+# The package manifest admits only names, so the newline-separated list can be split.
+# shellcheck disable=SC2086
+set -- $pending
+{{ if eq $manager "apt-get" -}}
+catalog=$(apt-cache policy -- "$@")
+available=$(printf '%s\n' "$catalog" | awk '
+    /^[^[:space:]]+:$/ { package=$1; sub(/:$/, "", package) }
+    $1 == "Candidate:" && $2 != "(none)" && package != "rex" { print package }
+')
+if has_package "$pending" rex; then
+    # Debian and Ubuntu also have a Perl automation package named rex.
+    rex_candidate=$(printf '%s\n' "$catalog" | awk '
+        /^[^[:space:]]+:$/ { rex=($0 == "rex:") }
+        rex && $1 == "Candidate:" && $2 != "(none)" { print $2; exit }
+    ')
+    if [ -n "$rex_candidate" ]; then
+        rex_sources=$(apt-cache madison rex)
+        if printf '%s\n' "$rex_sources" | awk -F '|' -v version="$rex_candidate" '
+            { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2) }
+            $2 == version {
+                if ($3 ~ /^ *https:\/\/pkgs\.superlogical\.com\/rex\/apt([\/[:space:]]|$)/) supported=1
+                else alternate=1
+            }
+            END { exit !(supported && !alternate) }
+        '; then
+            available="$available
+rex"
+            rex_target="rex=$rex_candidate"
+        fi
+    fi
+fi
+set -- apt-get install --no-upgrade
+{{ else -}}
+catalog=$(dnf --quiet repoquery --available --queryformat '%{name} %{repoid}\n' -- "$@")
+available=$(printf '%s\n' "$catalog" | awk 'NF && $1 != "rex" { print $1 }')
+# Query just the enabled vendor repository for the latest native build.
+# The distro's capitalized Rex RPM owns the same binary path.
+if ! has_package "$installed" Rex && has_package "$catalog" 'rex rex'; then
+    rpm_arch=$(rpm --eval '%{_arch}')
+    rex_target=$(dnf --quiet repoquery --available --repo=rex --arch="$rpm_arch" \
+        --latest-limit=1 --queryformat '%{name}-%{evr}.%{arch}\n' -- rex)
+    if [ -n "$rex_target" ]; then
+        available="$available
+rex"
+    fi
+fi
+set -- dnf install
+{{ end -}}
+{{ end }}
+
+unavailable=''
+{{ if eq $manager "pacman" -}}
+arch_builds=''
+{{ end -}}
+argument_count=$#
+while IFS= read -r package; do
+    if has_package "$available" "$package"; then
+        if [ "$package" = rex ]; then
+            set -- "$@" "$rex_target"
+        else
+            set -- "$@" "$package"
+        fi
+        continue
+    fi
+{{ if eq $manager "pacman" -}}
+    case $package in
+        {{ if or (eq .chezmoi.arch "amd64") (eq .chezmoi.arch "arm64") -}}
+        cass|adrs) arch_builds="$arch_builds
+$package"; continue ;;
+        {{ end -}}
+        {{ if eq .chezmoi.arch "amd64" -}}
+        promptfoo|python-llm) arch_builds="$arch_builds
+$package"; continue ;;
+        {{ end -}}
+        repomix) arch_builds="$arch_builds
+$package"; continue ;;
+    esac
+{{ end -}}
+    unavailable="$unavailable $package"
+done << EOF_PENDING
+$pending
+EOF_PENDING
+if [ -n "$unavailable" ]; then
+    printf 'Packages unavailable from enabled {{ $manager }} repositories:%s\n' "$unavailable" >&2
+fi
+{{ if eq $manager "pacman" -}}
+if [ -n "$arch_builds" ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+        printf '%s\n' 'Run chezmoi as a regular user to build the missing Arch packages.' >&2
+        exit 1
+    fi
+    if ! command -v paru > /dev/null 2>&1; then
+        printf '%s\n' 'Install paru before building the reviewed Arch packages, then rerun the hook.' >&2
+        exit 1
+    fi
+    if ! pacman -Q -- base-devel > /dev/null 2>&1; then
+        set -- "$@" base-devel
+    fi
+fi
+{{ end -}}
+if [ "$#" -gt "$argument_count" ]; then
+    run_native "$@"
+fi
+
+{{ if eq $manager "pacman" -}}
+[ -n "$arch_builds" ] || exit 0
+arch_workspace=$(mktemp -d)
+trap 'rm -rf -- "$arch_workspace"' EXIT
+trap 'exit 1' HUP INT TERM
+
+build_arch_package() (
+    pkg_name=$1
+    pkg_revision=${2-}
+    mkdir "$arch_workspace/$pkg_name"
+    cd "$arch_workspace/$pkg_name"
+    printf 'Building Arch package %s\n' "$pkg_name"
+    case $pkg_name in
+        cass)
+            cat > PKGBUILD << 'DOTFILES_CASS'
+{{ include "packages/arch/cass/PKGBUILD" -}}
+DOTFILES_CASS
+            ;;
+        adrs)
+            cat > PKGBUILD << 'DOTFILES_ADRS'
+{{ include "packages/arch/adrs/PKGBUILD" -}}
+DOTFILES_ADRS
+            ;;
+        *)
+            git init --quiet
+            git fetch --quiet --depth 1 --no-tags "https://aur.archlinux.org/$pkg_name.git" "$pkg_revision"
+            test "$(git rev-parse FETCH_HEAD)" = "$pkg_revision"
+            git -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+            if [ "$pkg_name" = python-sqlite-fts4 ]; then
+                # The pinned upstream recipe skips verification of its source archive.
+                checksum='sha256sums=("6d2d227665e609cdb00e78323a4cd8c778143e07e8dc98453b8edd0a2e3c8ad8")'
+                sed "s/^sha256sums=(\"SKIP\")$/$checksum/" PKGBUILD > PKGBUILD.verified
+                grep -Fx -- "$checksum" PKGBUILD.verified > /dev/null
+                mv -- PKGBUILD.verified PKGBUILD
+            fi
+            ;;
+    esac
+    # Build the reviewed recipe against pacman's Node and Python.
+    paru_command=$(command -v paru)
+    unset PYTHONPATH PYTHONHOME VIRTUAL_ENV
+    PATH="/usr/bin:$PATH" PKGDEST="$PWD" SRCDEST="$PWD" "$paru_command" -Bi .
+)
+
+for package in adrs cass; do
+    if has_package "$arch_builds" "$package"; then
+        build_arch_package "$package"
+    fi
+done
+
+# Keep stdin available for pacman confirmations during AUR builds.
+while read -r requested package revision <&3; do
+    case $requested in ''|\#*) continue ;; esac
+    has_package "$arch_builds" "$requested" || continue
+    if pacman -T -- "$package" > /dev/null; then
+        continue
+    else
+        result=$?
+        [ "$result" -eq 127 ] || exit "$result"
+    fi
+    if has_package "$available" "$package"; then
+        run_native pacman -S --needed "$package"
+    else
+        build_arch_package "$package" "$revision"
+    fi
+done 3<< 'DOTFILES_AUR'
+{{ include "packages/arch/aur.txt" -}}
+DOTFILES_AUR
+{{ end -}}
+{{ end -}}
+{{ end -}}

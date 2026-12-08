@@ -1,0 +1,27 @@
+# Shared environment for every Zsh. Interactive integrations live in .zshrc.
+export ZDOTDIR="$HOME"
+unsetopt EQUALS
+export EDITOR=nvim VISUAL=nvim
+export DO_NOT_TRACK=1
+typeset -U path PATH
+if [[ $OSTYPE == darwin* ]]; then
+    for brew_prefix in "${DOTFILES_HOMEBREW:-/opt/homebrew}" /usr/local; do
+        if [[ -x $brew_prefix/bin/brew ]]; then
+            path=("$brew_prefix/bin" "$brew_prefix/sbin" $path)
+            break
+        fi
+    done
+    unset brew_prefix
+fi
+_dari_mise_shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+if [[ -d $_dari_mise_shims ]]; then
+    path=("$_dari_mise_shims" $path)
+fi
+unset _dari_mise_shims
+path=("$HOME/.cargo/bin" "$HOME/.local/bin" $path)
+[[ ! -d "$HOME/go/bin" ]] || path=($path "$HOME/go/bin")
+[[ ! -r "$HOME/.zshenv.local" ]] || source "$HOME/.zshenv.local"
+if [[ $OSTYPE == darwin* && -o login ]]; then
+    typeset -a _dotfiles_login_path=("${path[@]}")
+fi
+export PATH

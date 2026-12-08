@@ -1,0 +1,7 @@
+fd
+github-cli
+go-yq
+libsecret
+python-llm
+shellcheck
+ttf-jetbrains-mono-nerd
