@@ -18,6 +18,7 @@ answer empty to skip the feature. After the template changes, rerun
 | `gitHubHosts` | `Extra GitHub hosts`, space-separated | `gh auth git-credential` becomes the credential helper for each host, in addition to github.com and gist.github.com |
 | `worktreeRoot` | `Worktree root folder` (default `~/dev/.worktrees`) | Worktrunk creates worktrees under `<root>/<repo>/<branch>` |
 | `opSshAgentKeys` | `1Password SSH agent keys`: entries `Vault` or `Vault/Item`, separated by `;`, in the order to offer them | Renders `~/.config/1Password/ssh/agent.toml`. Without an answer the file is not managed and 1Password keeps its default |
+| `apertureUrl` | `Aperture gateway URL`: the gateway's HTTPS address on the tailnet | Registers the gateway's MCP endpoint (`<url>/v1/mcp`) as `aperture` with Pi and Claude Code, whichever is installed, through their own `mcp add` commands. Aperture then supplies shared tools, credentials, memory and skills. Reruns only when the URL changes; other MCP servers are kept |
 
 To answer non-interactively, pass each prompt text with its value:
 `chezmoi init --promptString 'Git name=Your Name,Git email=you@example.org'`.
@@ -60,10 +61,12 @@ In Pi's agent directory, `CODEX.md`, `CLAUDE.md`, and `agent-guidance.json`
 link to `agents/interactive/pi/config/profile/` in the selected source. They
 are provider guidance for Pi, not configuration for standalone clients.
 Pi owns its settings, authentication, models, MCP servers, package
-registrations, filters, and session data. The one-time Terminal UI hook calls
+registrations, filters, and session data. The one exception is the `aperture`
+MCP entry that the `apertureUrl` answer adds. The one-time Terminal UI hook calls
 Pi's native installer. See [Set up Pi](../agents/docs/how-to/pi-profiles.md).
 
-Other harnesses and their existing files are left alone. Dotfiles does not
+Other harnesses and their existing files are left alone, apart from Claude
+Code's `aperture` MCP entry when `apertureUrl` is set. Dotfiles does not
 install skills; see the [skills guide](../agents/docs/how-to/skills.md).
 
 ## Setup options

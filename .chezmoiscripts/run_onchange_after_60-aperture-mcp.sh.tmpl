@@ -1,0 +1,16 @@
+{{- $url := dig "apertureUrl" "" . | trimSuffix "/" -}}
+{{- if and $url (eq .chezmoi.destDir .chezmoi.homeDir) (or (lookPath "pi") (lookPath "claude")) -}}
+#!/bin/sh
+# Register the Aperture MCP endpoint ({{ $url }}/v1/mcp) with each installed agent
+# through its own CLI. Aperture serves the shared tools, memory and skills.
+# Reruns only when the URL changes. Other MCP servers are left alone.
+set -eu
+cd "$HOME"
+{{ if lookPath "pi" -}}
+pi mcp add aperture --url {{ printf "%s/v1/mcp" $url | quote }}
+{{ end -}}
+{{ if lookPath "claude" -}}
+claude mcp remove aperture --scope user >/dev/null 2>&1 || true
+claude mcp add --scope user --transport http aperture {{ printf "%s/v1/mcp" $url | quote }}
+{{ end -}}
+{{ end -}}
