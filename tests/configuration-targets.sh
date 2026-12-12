@@ -41,6 +41,14 @@ cat > "$tmp/expected-unsorted" << 'TARGETS'
 .local/bin/secret
 .local/bin/secret-set
 .pi/agent/AGENTS.md
+.pi/agent/agents/general-purpose.toml
+.pi/agent/agents/explore.toml
+.pi/agent/agents/implement.toml
+.pi/agent/agents/review.toml
+.pi/agent/agents/architect.toml
+.pi/agent/agents/test.toml
+.pi/agent/agents/research.toml
+.pi/agent/orchestrators/task-branch.toml
 .zprofile
 .zshenv
 .zshrc

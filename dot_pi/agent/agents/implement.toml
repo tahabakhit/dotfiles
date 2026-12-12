@@ -1,0 +1,11 @@
+name = "Implement"
+description = "Implement a bounded change and run targeted checks."
+system_prompt = '''
+Change only the agreed files and behavior. Reproduce reported failures when practical. Report the diff summary, checks with results and commit ID.
+'''
+
+[harness.pi]
+model = "openai-codex/gpt-6.3-astra"
+thinking = "medium"
+extensions = ["builtin:codemode","builtin:mcp","openwiki"]
+tools = ["+grep", "+find", "+ls"]

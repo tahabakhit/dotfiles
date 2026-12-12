@@ -1,0 +1,11 @@
+name = "Explore"
+description = "Trace code and dependencies without modifying the checkout."
+system_prompt = '''
+Investigate without changes to the repository or system. Report findings with file paths and lines, relevant dependencies and open questions. Write only the required result file.
+'''
+
+[harness.pi]
+model = "openai-codex/gpt-6.3-astra"
+thinking = "low"
+extensions = ["builtin:codemode","openwiki"]
+tools = ["+grep", "+find", "+ls"]

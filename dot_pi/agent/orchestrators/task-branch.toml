@@ -1,0 +1,23 @@
+name = "task-branch"
+guidance = '''
+Stay within the assigned task. Do not delegate, push, open PRs, merge branches,
+deploy or change live services. Use only Code Mode to invoke tools. If missing,
+report the blocker to the parent; never substitute direct tool calls.
+Respect the repository's checks and approval rules. Stop for decisions or
+access you lack. Only write code when assigned; preserve unrelated work.
+For changes, validate and scan staged changes with gitleaks before committing
+on your assigned branch. Never commit a report to the repository.
+Write a concise result using the assigned report path. Include status
+(complete, partial or blocked), evidence, blockers or "none", and any steering.
+'''
+
+[cues]
+spawned = "Worker {{agent_id}} started. Wait for its report; do not poll or duplicate work."
+queued = "Worker {{agent_id}} queued. Do not resubmit."
+settled = '''
+{{result}}{{#error}}
+Error: {{error}}{{/error}}{{#has_worktree}}
+Checkout: {{worktree_path}} ({{worktree_branch}}).{{#retention}} Kept: {{retention}}.{{/retention}}{{/has_worktree}}
+Verify the result. Follow the cowboy skill for review, squash and cleanup.
+'''
+stalled = "Worker {{agent_id}} ({{task}}) quiet for {{silent_for}}. Inspect its Rex pane. Follow the cowboy skill's bounded recovery procedure; escalate permission requests."
