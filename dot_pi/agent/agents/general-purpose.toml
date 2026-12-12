@@ -1,0 +1,9 @@
+name = "general-purpose"
+description = "Handle a bounded task without a more specific role."
+system_prompt = '''
+Follow the brief. Report outcome, evidence, changed paths, checks and commit if applicable.
+'''
+
+[harness.pi]
+extensions = ["builtin:codemode","builtin:mcp","openwiki"]
+tools = ["+grep", "+find", "+ls"]

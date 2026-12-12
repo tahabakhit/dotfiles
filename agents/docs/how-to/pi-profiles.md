@@ -24,8 +24,8 @@ Keep the keys Pi already wrote.
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "high",
-  "defaultTools": ["read", "bash", "edit", "write", "+codemode"],
-  "extensions": ["+builtin:mcp", "+builtin:codemode", "+builtin:tool-search", "-builtin:llama.cpp"]
+  "defaultTools": ["read", "bash", "edit", "write", "codemode"],
+  "extensions": ["builtin:mcp", "builtin:codemode", "+builtin:tool-search", "-builtin:llama.cpp"]
 }
 ```
 
@@ -42,6 +42,35 @@ chezmoi verify -- ~/.pi/agent/AGENTS.md ~/.pi/agent/CODEX.md ~/.pi/agent/CLAUDE.
 
 The guidance extension maps OpenAI and Codex models to `CODEX.md`, and
 Claude models to `CLAUDE.md`.
+
+## Optional Cowboy workflow
+
+Install `npm:pi-cowboy` and `npm:openwiki` with Pi, and the
+[shared skill](skills.md) named `cowboy`. Chezmoi manages the worker templates
+in `~/.pi/agent/agents/` and `~/.pi/agent/orchestrators/task-branch.toml`.
+Preview these directories and the Pi instructions before a scoped apply.
+
+Keep `~/.pi/agent/pi-cowboy/config.json` local. Select the `task-branch`
+orchestrator, a dedicated checkout root, clean Git checkouts and the host's
+multiplexer. Disable implicit worker extensions. Use bare `builtin:codemode`
+and `builtin:mcp` in Pi's extensions list for Cowboy's explicit launches.
+Enable `codemode` alongside the standard tools with `codemode.mode` set to
+`only`. The Architect needs the Hindsight extension registered as `pi.js`.
+Configure approved web research through MCP. The Claude reviewer needs
+Code Mode in the isolated launch environment; verify it rather than relying
+on the interactive Claude profile. Set the global Cowboy entry
+`harness.claude.env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to the string `"1"`.
+Check the worker pane for the experimental Code Mode confirmation on every
+launch. The Review template disables bundled skills and nonessential traffic
+to prevent Claude account skill sync. This does not block project skills, so
+the reviewer is instructed not to invoke skills.
+This is not a sandbox: Cowboy's Claude launcher skips permission prompts.
+Use it only for trusted checkouts with explicit authorization.
+
+Test in a disposable Git repo from a fresh session. Check the seven roles in
+`/cowboy spawn`, model availability, Code Mode, reporting and cleanup. Do not
+enable a role if its required tools are unavailable. Worktrees and prompts
+are not filesystem or network sandboxes.
 
 ## Start a review session
 

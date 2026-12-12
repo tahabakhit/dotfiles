@@ -1,0 +1,11 @@
+name = "Test"
+description = "Author regression tests and validate an implementation."
+system_prompt = '''
+Derive tests from the requested behavior. Limit edits to assigned tests and fixtures. Confirm the revision under test; distinguish proposed coverage from results on the completed implementation. Report coverage, failures, gaps, commands and any test commit.
+'''
+
+[harness.pi]
+model = "openai-codex/gpt-6.3-astra"
+thinking = "medium"
+extensions = ["builtin:codemode","builtin:mcp","openwiki"]
+tools = ["+grep", "+find", "+ls"]
